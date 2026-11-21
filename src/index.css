@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import '@fontsource/radio-canada-big/400.css';
+@import '@fontsource/radio-canada-big/500.css';
+@import '@fontsource/radio-canada-big/600.css';
+@import '@fontsource/wix-madefor-display/600.css';
+@import '@fontsource/wix-madefor-display/700.css';
+@import '@fontsource/red-hat-mono/500.css';
+
+@theme {
+  --color-canvas: #f7f7f8;
+  --color-surface: #ffffff;
+  --color-subtle: #efeff1;
+  --color-ink: #1a1b22;
+  --color-charcoal: #1b1b1e;
+  --color-charcoal-2: #303033;
+  --color-muted: #47464b;
+  --color-line: #d4d4d8;
+  --color-control: #71717a;
+  --color-accent: #ab3600;
+  --color-accent-soft: #ffede8;
+  --color-on-accent-soft: #611b00;
+  --color-ok: #dcfce7;
+  --color-on-ok: #0f5122;
+  --color-warn: #fef3c7;
+  --color-on-warn: #6b3800;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad6;
+  --color-on-danger: #93000a;
+  --font-display: 'Wix Madefor Display', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Radio Canada Big', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  button, select, label[for], input[type='checkbox'], input[type='radio'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: #ffb596; }
+  dialog::backdrop { background: rgb(27 27 30 / 0.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

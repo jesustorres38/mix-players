@@ -1,0 +1,1181 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basket Miércoles 20h — Generador de Equipos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D9531E',
+        'accent-soft': '#FFEDE8',
+        'on-accent-soft': '#611B00',
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#0F5122',
+        'warning': '#8A4B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#6B3800',
+        'team-dark': '#18181B',
+        'on-team-dark': '#FAFAFA',
+        'team-light': '#FFFFFF',
+        'on-team-light': '#18181B',
+        'light-primary': '#1B1B1E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#303033',
+        'light-on-primary-container': '#F3F0F4',
+        'light-secondary': '#AB3600',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCF',
+        'light-on-secondary-container': '#611B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F7F8',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1B22',
+        'light-surface-container-low': '#F7F7F8',
+        'light-surface-container': '#EFEFF1',
+        'light-surface-container-high': '#E4E4E7',
+        'light-on-surface-variant': '#47464B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#D4D4D8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Radio+Canada+Big:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    dialog::backdrop {
+      background-color: rgba(27, 27, 30, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Minimal single-page header -->
+    <header class="bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">sports_basketball</span>
+          </span>
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Basket Miércoles 20h
+            </h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">schedule</span>
+            <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">Mié · 20:00</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main single-page workflow -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-section">
+
+      <!-- SECTION 1: WhatsApp message input & player identification -->
+      <section aria-labelledby="section-whatsapp-title" class="flex flex-col gap-gutter-lg">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-col gap-gutter-xs">
+            <h2 id="section-whatsapp-title" class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+              ¿Quién juega este miércoles?
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Pega aquí el mensaje del grupo de WhatsApp para identificar a los jugadores.
+            </p>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label for="whatsapp-input" class="sr-only">Mensaje del grupo de WhatsApp</label>
+            <textarea id="whatsapp-input" rows="5" placeholder="Pega aquí la lista de WhatsApp (ej. 1 - Jose 2 - Emanuele ... Bench: 13 - John)" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-secondary focus:bg-light-surface focus:ring-1 focus:ring-light-secondary">🏀 Wednesday November 18th - 20h 🏀
+1 - Jose 🌶️ 2 - Emanuele 💪 3 - Nestor 🏀 4 - Pancho 🥑 5 - Damian 🧠 6 - Matías 🍋 7 - Franck 🎉 8 - Juan 🌳 9 - Kiran ❄️ 10 - Konrad 🍔
+Bench: 13 - John 🐙 14 - Jesus</textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <!-- COMPONENT: button-primary -->
+                <button id="btn-identify" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_search</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Identificar jugadores</span>
+                </button>
+
+                <button id="btn-clear-input" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[44px] rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Limpiar</span>
+                </button>
+              </div>
+
+              <p id="parse-feedback" role="status" aria-live="polite" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"></p>
+            </div>
+          </div>
+
+          <!-- Identified players compact list -->
+          <div id="identified-container" class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">
+                Jugadores identificados
+              </h3>
+              <div id="identified-summary" class="flex flex-wrap items-center gap-gutter-sm"></div>
+            </div>
+
+            <div id="identified-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 2: Team generation and predefined filters -->
+      <section aria-labelledby="section-generate-title" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-sm">
+          <div>
+            <h2 id="section-generate-title" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Generar equipos
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Elige un criterio de reparto para dividir a los jugadores disponibles en dos equipos.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-gutter-sm cursor-pointer min-h-[44px] px-gutter-sm rounded hover:bg-light-surface-container">
+            <input id="toggle-include-bench" type="checkbox" class="rounded border-light-outline text-light-secondary focus:ring-light-secondary">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Incluir suplentes (Bench)</span>
+          </label>
+        </div>
+
+        <div id="filter-grid" role="radiogroup" aria-label="Modo de generación de equipos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+          <!-- COMPONENT: button-primary-accent -->
+          <button id="btn-generate-teams" data-component-id="button-primary-accent" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm min-h-[48px] rounded bg-light-secondary text-light-on-secondary hover:bg-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shuffle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Generar equipos</span>
+          </button>
+
+          <p id="generation-error" role="alert" class="hidden font-body text-body-md text-light-error" data-design-text-token="body-md"></p>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Generated teams -->
+      <section id="section-teams" aria-labelledby="section-teams-title" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 id="section-teams-title" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Equipos del miércoles
+            </h2>
+            <p id="active-mode-caption" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Modo activo: Equilibrados
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button id="btn-regenerate" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[44px] rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Regenerar</span>
+            </button>
+
+            <!-- COMPONENT: button-with-icon -->
+            <button id="btn-copy-teams" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Copiar equipos</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Swap helper banner (shown only when a player is selected for swap) -->
+        <div id="swap-banner" role="status" aria-live="polite" class="hidden rounded-md bg-accent-soft text-on-accent-soft border border-light-secondary px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">swap_horiz</span>
+            <span id="swap-banner-text" class="font-body text-body-md" data-design-text-token="body-md"></span>
+          </div>
+          <button id="btn-cancel-swap" type="button" class="font-label text-label-lg underline px-gutter-sm py-gutter-xs rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary">
+            Cancelar intercambio
+          </button>
+        </div>
+
+        <!-- Copy confirmation toast -->
+        <div id="copy-banner" role="status" aria-live="polite" class="hidden rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Equipos copiados al portapapeles con formato de WhatsApp.</span>
+        </div>
+
+        <!-- Team Negro & Team Blanco cards (side by side on desktop, stacked on mobile) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- TEAM NEGRO -->
+          <article id="card-team-black" data-component-id="card-team-dark" data-component-type="card" data-component-variant="action" class="bg-team-dark text-on-team-dark border border-light-primary-container rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-primary-container">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-team-dark border-2 border-on-team-dark" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[16px] text-on-team-dark">checkroom</span>
+                </span>
+                <div>
+                  <h3 class="font-headline text-headline-md text-on-team-dark" data-design-text-token="headline-md">TEAM NEGRO</h3>
+                  <span class="font-label text-label-sm text-light-on-primary-container" data-design-text-token="label-sm">Camiseta oscura</span>
+                </div>
+              </div>
+              <span id="count-team-black" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container tabular-nums" data-design-text-token="mono-sm">0</span>
+            </header>
+
+            <ul id="list-team-black" class="flex flex-col gap-gutter-xs flex-1" aria-label="Jugadores de Team Negro">
+              <!-- Only player names and nationality flags + swap/move controls -->
+            </ul>
+          </article>
+
+          <!-- TEAM BLANCO -->
+          <article id="card-team-white" data-component-id="card-team-light" data-component-type="card" data-component-variant="action" class="bg-team-light text-on-team-light border-2 border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-team-light border-2 border-on-team-light" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[16px] text-on-team-light">checkroom</span>
+                </span>
+                <div>
+                  <h3 class="font-headline text-headline-md text-on-team-light" data-design-text-token="headline-md">TEAM BLANCO</h3>
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Camiseta clara</span>
+                </div>
+              </div>
+              <span id="count-team-white" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface tabular-nums" data-design-text-token="mono-sm">0</span>
+            </header>
+
+            <ul id="list-team-white" class="flex flex-col gap-gutter-xs flex-1" aria-label="Jugadores de Team Blanco">
+              <!-- Only player names and nationality flags + swap/move controls -->
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Player Profile / Guest Editor Modal -->
+  <!-- COMPONENT: modal-standard -->
+  <dialog id="player-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="player-modal-title" aria-describedby="player-modal-desc" class="w-full max-w-lg rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant p-0 m-auto">
+    <form id="player-form" method="dialog" class="flex flex-col">
+      <header class="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-light-outline-variant">
+        <div>
+          <h2 id="player-modal-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Perfil del jugador</h2>
+          <p id="player-modal-desc" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Consulta o ajusta los atributos para el armado de equipos.</p>
+        </div>
+        <button id="btn-close-modal" type="button" aria-label="Cerrar perfil" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-gutter-lg flex flex-col gap-gutter-md max-h-[716px] overflow-y-auto" data-stitch-vh="max-h-[716px]===max-h-[70vh]">
+        <input type="hidden" id="edit-player-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nombre</span>
+            <input id="edit-name" type="text" required class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Nacionalidad</span>
+            <select id="edit-nationality" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              <option value="Spain">España</option>
+              <option value="Argentina">Argentina</option>
+              <option value="Uruguay">Uruguay</option>
+              <option value="Colombia">Colombia</option>
+              <option value="Italy">Italia</option>
+              <option value="France">Francia</option>
+              <option value="Germany">Alemania</option>
+              <option value="United Kingdom">Reino Unido</option>
+              <option value="India">India</option>
+              <option value="Brazil">Brasil</option>
+              <option value="Chile">Chile</option>
+              <option value="Mexico">México</option>
+              <option value="USA">Estados Unidos</option>
+              <option value="Other">Otra</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Edad</span>
+            <input id="edit-age" type="number" min="15" max="80" placeholder="30" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Altura (cm)</span>
+            <input id="edit-height" type="number" min="140" max="230" placeholder="182" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Peso (kg)</span>
+            <input id="edit-weight" type="number" min="45" max="160" placeholder="80" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-gutter-sm font-mono text-mono-sm text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs col-span-2 sm:col-span-1">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Posición</span>
+            <select id="edit-position" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              <option value="Point Guard">Base (PG)</option>
+              <option value="Shooting Guard">Escolta (SG)</option>
+              <option value="Small Forward">Alero (SF)</option>
+              <option value="Power Forward">Ala-Pívot (PF)</option>
+              <option value="Center">Pívot (C)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Atributos físicos (escala 1–10)</p>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="edit-speed" class="font-body text-body-md text-light-on-surface">Velocidad</label>
+              <span id="val-speed" class="font-mono text-mono-sm text-light-secondary tabular-nums">7</span>
+            </div>
+            <input id="edit-speed" type="range" min="1" max="10" value="7" class="w-full accent-light-secondary">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="edit-strength" class="font-body text-body-md text-light-on-surface">Fuerza</label>
+              <span id="val-strength" class="font-mono text-mono-sm text-light-secondary tabular-nums">7</span>
+            </div>
+            <input id="edit-strength" type="range" min="1" max="10" value="7" class="w-full accent-light-secondary">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="edit-endurance" class="font-body text-body-md text-light-on-surface">Resistencia</label>
+              <span id="val-endurance" class="font-mono text-mono-sm text-light-secondary tabular-nums">7</span>
+            </div>
+            <input id="edit-endurance" type="range" min="1" max="10" value="7" class="w-full accent-light-secondary">
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-low">
+        <button id="btn-cancel-modal" type="button" class="px-gutter-md py-gutter-sm min-h-[44px] rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancelar</span>
+        </button>
+        <button type="submit" class="px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Guardar cambios</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    // Local JSON database (source of truth)
+    const PLAYERS_DB = [
+      { id: "p-jose", name: "Jose", age: 30, height: 185, weight: 85, position: "Small Forward", nationality: "Spain", speed: 7, strength: 8, endurance: 6 },
+      { id: "p-emanuele", name: "Emanuele", age: 32, height: 181, weight: 78, position: "Shooting Guard", nationality: "Italy", speed: 8, strength: 6, endurance: 8 },
+      { id: "p-nestor", name: "Néstor", age: 34, height: 188, weight: 89, position: "Power Forward", nationality: "Spain", speed: 6, strength: 8, endurance: 7 },
+      { id: "p-pancho", name: "Pancho", age: 33, height: 179, weight: 82, position: "Point Guard", nationality: "Argentina", speed: 7, strength: 7, endurance: 7 },
+      { id: "p-damian", name: "Damian", age: 31, height: 184, weight: 81, position: "Shooting Guard", nationality: "Argentina", speed: 8, strength: 7, endurance: 8 },
+      { id: "p-matias", name: "Matías", age: 29, height: 177, weight: 74, position: "Point Guard", nationality: "Uruguay", speed: 9, strength: 6, endurance: 9 },
+      { id: "p-franck", name: "Franck", age: 35, height: 192, weight: 94, position: "Center", nationality: "France", speed: 5, strength: 9, endurance: 6 },
+      { id: "p-juan", name: "Juan", age: 28, height: 186, weight: 83, position: "Small Forward", nationality: "Colombia", speed: 8, strength: 7, endurance: 8 },
+      { id: "p-kiran", name: "Kiran", age: 27, height: 176, weight: 72, position: "Point Guard", nationality: "India", speed: 9, strength: 5, endurance: 8 },
+      { id: "p-konrad", name: "Konrad", age: 31, height: 195, weight: 96, position: "Center", nationality: "Germany", speed: 6, strength: 9, endurance: 7 },
+      { id: "p-john", name: "John", age: 36, height: 189, weight: 88, position: "Power Forward", nationality: "United Kingdom", speed: 6, strength: 8, endurance: 6 },
+      { id: "p-antonio", name: "Antonio", age: 33, height: 183, weight: 80, position: "Shooting Guard", nationality: "Spain", speed: 7, strength: 7, endurance: 7 },
+      { id: "p-armin", name: "Armin", age: 30, height: 191, weight: 90, position: "Power Forward", nationality: "Germany", speed: 7, strength: 8, endurance: 7 }
+    ];
+
+    const NATIONALITY_FLAGS = {
+      "Spain": "🇪🇸",
+      "Italy": "🇮🇹",
+      "Argentina": "🇦🇷",
+      "Uruguay": "🇺🇾",
+      "Colombia": "🇨🇴",
+      "France": "🇫🇷",
+      "Germany": "🇩🇪",
+      "United Kingdom": "🇬🇧",
+      "India": "🇮🇳",
+      "Brazil": "🇧🇷",
+      "Chile": "🇨🇱",
+      "Mexico": "🇲🇽",
+      "USA": "🇺🇸",
+      "Other": "🌍"
+    };
+
+    const EUROPEAN_COUNTRIES = new Set(["Spain", "Italy", "France", "Germany", "United Kingdom"]);
+    const LATAM_COUNTRIES = new Set(["Argentina", "Uruguay", "Colombia", "Brazil", "Chile", "Mexico"]);
+
+    const GENERATION_MODES = [
+      { id: "balanced", title: "Equilibrados", desc: "Minimiza diferencias en altura, peso, físico y posición." },
+      { id: "tall-vs-short", title: "Altos vs Bajos", desc: "Separa a los jugadores más altos frente a los más bajos." },
+      { id: "europe-vs-row", title: "Europeos vs Rest of the World", desc: "Enfrenta a jugadores europeos contra el resto." },
+      { id: "latam-vs-row", title: "Latinoamericanos vs Rest of the World", desc: "Enfrenta a jugadores latinoamericanos contra el resto." },
+      { id: "latam-vs-europe", title: "Latinoamérica vs Europa", desc: "Clásico entre jugadores latinoamericanos y europeos." },
+      { id: "random", title: "Random", desc: "Reparto completamente aleatorio en dos equipos." }
+    ];
+
+    // App State
+    let parsedPlayers = []; // { key, rawName, isBench, status: 'confirmed'|'bench'|'unrecognized'|'guest', player: {...} | null }
+    let selectedMode = "balanced";
+    let teamBlack = [];
+    let teamWhite = [];
+    let swapSource = null; // { team: 'black'|'white', id: string }
+
+    // Utilities
+    function normalizeText(str) {
+      return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function stripEmojisAndNoise(str) {
+      return str
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu, " ")
+        .replace(/[*_~`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function findPlayerInDB(rawName) {
+      const target = normalizeText(rawName);
+      if (!target) return null;
+      // Exact normalized match
+      let match = PLAYERS_DB.find(p => normalizeText(p.name) === target);
+      if (match) return match;
+      // Minor typo / spelling variation (Levenshtein <= 1, or <= 2 for longer names)
+      let best = null;
+      let bestDist = Infinity;
+      for (const p of PLAYERS_DB) {
+        const cand = normalizeText(p.name);
+        const maxDist = cand.length >= 6 ? 2 : 1;
+        const d = levenshtein(target, cand);
+        if (d <= maxDist && d < bestDist) {
+          best = p;
+          bestDist = d;
+        }
+      }
+      return best;
+    }
+
+    function parseWhatsAppMessage(text) {
+      const cleaned = stripEmojisAndNoise(text);
+      // Split into Main vs Bench
+      const benchSplit = cleaned.split(/\bbench\s*:?/i);
+      const mainPart = benchSplit[0] || "";
+      const benchPart = benchSplit[1] || "";
+
+      const extractEntries = (segment, isBench) => {
+        const entries = [];
+        // Match numbered items like "1 - Jose", "10 - Konrad", "13- john"
+        const regex = /(?:^|\s)\d{1,2}\s*[-–.:)]\s*([^\d\n]*?)(?=(?:\s\d{1,2}\s*[-–.:)])|$)/g;
+        let match;
+        while ((match = regex.exec(segment)) !== null) {
+          const name = match[1].replace(/^[-–.:)\s]+|[-–.:)\s]+$/g, "").trim();
+          if (name.length >= 2) {
+            entries.push({ rawName: name, isBench });
+          }
+        }
+        return entries;
+      };
+
+      const rawEntries = [
+        ...extractEntries(mainPart, false),
+        ...extractEntries(benchPart, true)
+      ];
+
+      // Deduplicate by normalized name or matched DB id
+      const seenKeys = new Set();
+      const results = [];
+
+      for (const entry of rawEntries) {
+        const dbPlayer = findPlayerInDB(entry.rawName);
+        const key = dbPlayer ? dbPlayer.id : "unrec-" + normalizeText(entry.rawName);
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+
+        if (dbPlayer) {
+          results.push({
+            key,
+            rawName: entry.rawName,
+            isBench: entry.isBench,
+            status: entry.isBench ? "bench" : "confirmed",
+            player: { ...dbPlayer }
+          });
+        } else {
+          results.push({
+            key,
+            rawName: entry.rawName,
+            isBench: entry.isBench,
+            status: "unrecognized",
+            player: null
+          });
+        }
+      }
+
+      return results;
+    }
+
+    function getFlag(nationality) {
+      return NATIONALITY_FLAGS[nationality] || "🌍";
+    }
+
+    // Rendering: Identified Players
+    function renderIdentifiedPlayers() {
+      const listEl = document.getElementById("identified-list");
+      const summaryEl = document.getElementById("identified-summary");
+      const feedbackEl = document.getElementById("parse-feedback");
+
+      const confirmedCount = parsedPlayers.filter(p => p.status === "confirmed").length;
+      const benchCount = parsedPlayers.filter(p => p.status === "bench").length;
+      const guestCount = parsedPlayers.filter(p => p.status === "guest").length;
+      const unrecCount = parsedPlayers.filter(p => p.status === "unrecognized").length;
+
+      summaryEl.innerHTML = `
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+          <span class="font-mono tabular-nums">${confirmedCount + guestCount}</span> disponibles
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+          <span class="font-mono tabular-nums">${benchCount}</span> suplentes
+        </span>
+        ${unrecCount > 0 ? `
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+          <span class="font-mono tabular-nums">${unrecCount}</span> sin reconocer
+        </span>` : ""}
+      `;
+
+      if (parsedPlayers.length === 0) {
+        feedbackEl.textContent = "No se detectaron jugadores numerados en el mensaje.";
+        listEl.innerHTML = `
+          <div class="col-span-full rounded border border-dashed border-light-outline-variant p-gutter-lg text-center">
+            <p class="font-body text-body-md text-light-on-surface-variant">Pega una lista numerada (ej. 1 - Jose 2 - Emanuele) y pulsa «Identificar jugadores».</p>
+          </div>
+        `;
+        return;
+      }
+
+      feedbackEl.textContent = `${parsedPlayers.length} jugadores detectados en el mensaje.`;
+
+      listEl.innerHTML = parsedPlayers.map(item => {
+        if (item.status === "unrecognized") {
+          return `
+            <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded border border-light-error bg-light-error-container/30">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="text-[18px]" aria-hidden="true">❓</span>
+                <div class="min-w-0">
+                  <p class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(item.rawName)}</p>
+                  <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-error-container">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span>
+                    No reconocido
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="addAsGuest('${item.key}')"
+                class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_add</span>
+                Añadir invitado
+              </button>
+            </div>
+          `;
+        }
+
+        const p = item.player;
+        const flag = getFlag(p.nationality);
+        let badgeHtml = "";
+        if (item.status === "confirmed") {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-[2px] rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+              Confirmado
+            </span>`;
+        } else if (item.status === "bench") {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-[2px] rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">event_seat</span>
+              Suplente
+            </span>`;
+        } else if (item.status === "guest") {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1 px-gutter-sm py-[2px] rounded-full bg-accent-soft text-on-accent-soft font-label text-label-sm">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">person</span>
+              Invitado
+            </span>`;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="openPlayerModal('${p.id}')"
+            class="text-left flex items-center justify-between gap-gutter-sm p-gutter-sm rounded border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary transition-colors duration-state-change"
+          >
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="text-[20px] shrink-0" aria-label="${escapeHtml(p.nationality)}">${flag}</span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate">${escapeHtml(p.name)}</p>
+                ${badgeHtml}
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-light-outline shrink-0" aria-hidden="true">tune</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // Rendering: Filter Mode Cards
+    function renderFilters() {
+      const grid = document.getElementById("filter-grid");
+      grid.innerHTML = GENERATION_MODES.map(mode => {
+        const active = mode.id === selectedMode;
+        return `
+          <button
+            type="button"
+            role="radio"
+            aria-checked="${active}"
+            onclick="selectMode('${mode.id}')"
+            data-component-id="${active ? "card-filter-active" : "card-filter"}"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="text-left rounded-md p-gutter-md flex flex-col gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary transition-colors duration-state-change ease-state-change ${
+              active
+                ? "bg-accent-soft text-on-accent-soft border-2 border-light-secondary"
+                : "bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low"
+            }"
+          >
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md" data-design-text-token="title-md">${escapeHtml(mode.title)}</span>
+              <span class="material-symbols-outlined text-[20px] ${active ? "text-light-secondary" : "text-light-outline-variant"}" aria-hidden="true">
+                ${active ? "check_circle" : "radio_button_unchecked"}
+              </span>
+            </div>
+            <p class="font-body text-body-md text-balance ${active ? "text-on-accent-soft" : "text-light-on-surface-variant"}" data-design-text-token="body-md">${escapeHtml(mode.desc)}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectMode(modeId) {
+      selectedMode = modeId;
+      renderFilters();
+      generateTeams();
+    }
+
+    function addAsGuest(key) {
+      const item = parsedPlayers.find(p => p.key === key);
+      if (!item) return;
+      const guestId = "guest-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+      item.status = "guest";
+      item.player = {
+        id: guestId,
+        name: item.rawName,
+        age: null,
+        height: null,
+        weight: null,
+        position: "Small Forward",
+        nationality: "Other",
+        speed: 6,
+        strength: 6,
+        endurance: 6,
+        isGuest: true
+      };
+      item.key = guestId;
+      renderIdentifiedPlayers();
+      generateTeams();
+    }
+
+    // Team Generation Logic
+    function getActivePool() {
+      const includeBench = document.getElementById("toggle-include-bench").checked;
+      return parsedPlayers
+        .filter(item => {
+          if (!item.player) return false;
+          if (item.status === "confirmed" || item.status === "guest") return true;
+          if (item.status === "bench" && includeBench) return true;
+          return false;
+        })
+        .map(item => item.player);
+    }
+
+    function playerScore(p) {
+      const h = (p.height ?? 183) / 200 * 10;
+      const w = (p.weight ?? 82) / 100 * 10;
+      const spd = p.speed ?? 6;
+      const str = p.strength ?? 6;
+      const end = p.endurance ?? 6;
+      return h * 1.1 + w * 0.7 + spd * 1.2 + str * 1.0 + end * 1.0;
+    }
+
+    function generateTeams() {
+      const errorEl = document.getElementById("generation-error");
+      const pool = getActivePool();
+      swapSource = null;
+      updateSwapBanner();
+
+      if (pool.length < 2) {
+        errorEl.textContent = "Se necesitan al menos 2 jugadores disponibles para generar equipos.";
+        errorEl.classList.remove("hidden");
+        teamBlack = [];
+        teamWhite = [];
+        renderTeams();
+        return;
+      }
+      errorEl.classList.add("hidden");
+
+      const modeObj = GENERATION_MODES.find(m => m.id === selectedMode);
+      document.getElementById("active-mode-caption").textContent = "Modo activo: " + (modeObj ? modeObj.title : selectedMode);
+
+      let black = [];
+      let white = [];
+
+      if (selectedMode === "random") {
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const mid = Math.ceil(shuffled.length / 2);
+        black = shuffled.slice(0, mid);
+        white = shuffled.slice(mid);
+      } else if (selectedMode === "tall-vs-short") {
+        const sorted = [...pool].sort((a, b) => (b.height ?? 183) - (a.height ?? 183));
+        const mid = Math.ceil(sorted.length / 2);
+        black = sorted.slice(0, mid);
+        white = sorted.slice(mid);
+      } else if (selectedMode === "europe-vs-row") {
+        const euro = pool.filter(p => EUROPEAN_COUNTRIES.has(p.nationality));
+        const row = pool.filter(p => !EUROPEAN_COUNTRIES.has(p.nationality));
+        [black, white] = balanceSplitGroups(euro, row);
+      } else if (selectedMode === "latam-vs-row") {
+        const latam = pool.filter(p => LATAM_COUNTRIES.has(p.nationality));
+        const row = pool.filter(p => !LATAM_COUNTRIES.has(p.nationality));
+        [black, white] = balanceSplitGroups(latam, row);
+      } else if (selectedMode === "latam-vs-europe") {
+        const latam = pool.filter(p => LATAM_COUNTRIES.has(p.nationality));
+        const euro = pool.filter(p => EUROPEAN_COUNTRIES.has(p.nationality));
+        const others = pool.filter(p => !LATAM_COUNTRIES.has(p.nationality) && !EUROPEAN_COUNTRIES.has(p.nationality));
+        others.forEach((p, idx) => (idx % 2 === 0 ? latam : euro).push(p));
+        [black, white] = balanceSplitGroups(latam, euro);
+      } else {
+        // Balanced (Equilibrados): greedy snake/score balancing without nationality
+        const sorted = [...pool].sort((a, b) => playerScore(b) - playerScore(a));
+        let sumB = 0, sumW = 0;
+        const maxPerTeam = Math.ceil(sorted.length / 2);
+        for (const p of sorted) {
+          const s = playerScore(p);
+          if (black.length >= maxPerTeam) {
+            white.push(p);
+            sumW += s;
+          } else if (white.length >= maxPerTeam) {
+            black.push(p);
+            sumB += s;
+          } else if (sumB <= sumW) {
+            black.push(p);
+            sumB += s;
+          } else {
+            white.push(p);
+            sumW += s;
+          }
+        }
+      }
+
+      teamBlack = black;
+      teamWhite = white;
+      renderTeams();
+    }
+
+    function balanceSplitGroups(groupA, groupB) {
+      const a = [...groupA];
+      const b = [...groupB];
+      const targetDiff = 1;
+      while (a.length - b.length > targetDiff) {
+        b.push(a.pop());
+      }
+      while (b.length - a.length > targetDiff) {
+        a.push(b.pop());
+      }
+      return [a, b];
+    }
+
+    // Rendering: Teams (ONLY player names and nationality flags)
+    function renderTeams() {
+      const listBlack = document.getElementById("list-team-black");
+      const listWhite = document.getElementById("list-team-white");
+      document.getElementById("count-team-black").textContent = teamBlack.length;
+      document.getElementById("count-team-white").textContent = teamWhite.length;
+
+      const renderRow = (p, team) => {
+        const isDark = team === "black";
+        const isSwapSelected = swapSource && swapSource.team === team && swapSource.id === p.id;
+        const flag = getFlag(p.nationality);
+
+        return `
+          <li class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded ${
+            isSwapSelected
+              ? "ring-2 ring-light-secondary " + (isDark ? "bg-light-primary-container" : "bg-accent-soft")
+              : (isDark ? "hover:bg-light-primary-container" : "hover:bg-light-surface-container-low")
+          }">
+            <button
+              type="button"
+              onclick="handlePlayerClick('${team}', '${p.id}')"
+              class="flex items-center gap-gutter-sm min-w-0 flex-1 text-left py-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary rounded"
+            >
+              <span class="text-[20px] shrink-0" aria-label="${escapeHtml(p.nationality)}">${flag}</span>
+              <span class="font-title text-title-md truncate ${isDark ? "text-on-team-dark" : "text-on-team-light"}" data-design-text-token="title-md">${escapeHtml(p.name)}</span>
+            </button>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="startOrCompleteSwap('${team}', '${p.id}')"
+                aria-label="Intercambiar a ${escapeHtml(p.name)}"
+                title="Intercambiar jugador"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-state-change ${
+                  isDark
+                    ? "text-light-on-primary-container hover:bg-light-primary hover:text-on-team-dark"
+                    : "text-light-on-surface-variant hover:bg-light-surface-container hover:text-on-team-light"
+                } focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swap_horiz</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="movePlayer('${team}', '${p.id}')"
+                aria-label="Mover a ${escapeHtml(p.name)} al otro equipo"
+                title="Mover al otro equipo"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-state-change ${
+                  isDark
+                    ? "text-light-on-primary-container hover:bg-light-primary hover:text-on-team-dark"
+                    : "text-light-on-surface-variant hover:bg-light-surface-container hover:text-on-team-light"
+                } focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${isDark ? "arrow_forward" : "arrow_back"}</span>
+              </button>
+            </div>
+          </li>
+        `;
+      };
+
+      listBlack.innerHTML = teamBlack.length
+        ? teamBlack.map(p => renderRow(p, "black")).join("")
+        : `<li class="py-gutter-md font-body text-body-md text-light-on-primary-container">Sin jugadores asignados.</li>`;
+
+      listWhite.innerHTML = teamWhite.length
+        ? teamWhite.map(p => renderRow(p, "white")).join("")
+        : `<li class="py-gutter-md font-body text-body-md text-light-on-surface-variant">Sin jugadores asignados.</li>`;
+    }
+
+    function handlePlayerClick(team, id) {
+      if (swapSource) {
+        startOrCompleteSwap(team, id);
+      } else {
+        openPlayerModal(id);
+      }
+    }
+
+    function startOrCompleteSwap(team, id) {
+      if (!swapSource) {
+        swapSource = { team, id };
+        updateSwapBanner();
+        renderTeams();
+        return;
+      }
+      if (swapSource.team === team && swapSource.id === id) {
+        swapSource = null;
+        updateSwapBanner();
+        renderTeams();
+        return;
+      }
+      if (swapSource.team === team) {
+        swapSource = { team, id };
+        updateSwapBanner();
+        renderTeams();
+        return;
+      }
+
+      const listA = swapSource.team === "black" ? teamBlack : teamWhite;
+      const listB = team === "black" ? teamBlack : teamWhite;
+      const idxA = listA.findIndex(p => p.id === swapSource.id);
+      const idxB = listB.findIndex(p => p.id === id);
+
+      if (idxA !== -1 && idxB !== -1) {
+        const temp = listA[idxA];
+        listA[idxA] = listB[idxB];
+        listB[idxB] = temp;
+      }
+
+      swapSource = null;
+      updateSwapBanner();
+      renderTeams();
+    }
+
+    function updateSwapBanner() {
+      const banner = document.getElementById("swap-banner");
+      const textEl = document.getElementById("swap-banner-text");
+      if (!swapSource) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const list = swapSource.team === "black" ? teamBlack : teamWhite;
+      const player = list.find(p => p.id === swapSource.id);
+      const targetTeamLabel = swapSource.team === "black" ? "Team Blanco" : "Team Negro";
+      textEl.textContent = `Selecciona un jugador de ${targetTeamLabel} para intercambiarlo por ${player ? player.name : "este jugador"}.`;
+      banner.classList.remove("hidden");
+    }
+
+    function movePlayer(fromTeam, id) {
+      swapSource = null;
+      updateSwapBanner();
+      if (fromTeam === "black") {
+        const idx = teamBlack.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          const [p] = teamBlack.splice(idx, 1);
+          teamWhite.push(p);
+        }
+      } else {
+        const idx = teamWhite.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          const [p] = teamWhite.splice(idx, 1);
+          teamBlack.push(p);
+        }
+      }
+      renderTeams();
+    }
+
+    // Copy to clipboard in WhatsApp format
+    function copyTeamsToClipboard() {
+      const formatList = arr => arr.map(p => `· ${p.name} ${getFlag(p.nationality)}`).join("\n");
+      const text = `*⚫ Equipo Negro*\n${formatList(teamBlack)}\n\n*⚪ Equipo Blanco*\n${formatList(teamWhite)}`;
+
+      const showCopied = () => {
+        const banner = document.getElementById("copy-banner");
+        banner.classList.remove("hidden");
+        setTimeout(() => banner.classList.add("hidden"), 3500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => {
+          fallbackCopy(text);
+          showCopied();
+        });
+      } else {
+        fallbackCopy(text);
+        showCopied();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Player Profile Modal
+    function openPlayerModal(playerId) {
+      const item = parsedPlayers.find(x => x.player && x.player.id === playerId);
+      const player = item ? item.player : PLAYERS_DB.find(x => x.id === playerId);
+      if (!player) return;
+
+      document.getElementById("edit-player-id").value = player.id;
+      document.getElementById("edit-name").value = player.name || "";
+      document.getElementById("edit-nationality").value = player.nationality || "Other";
+      document.getElementById("edit-age").value = player.age ?? "";
+      document.getElementById("edit-height").value = player.height ?? "";
+      document.getElementById("edit-weight").value = player.weight ?? "";
+      document.getElementById("edit-position").value = player.position || "Small Forward";
+
+      const spd = player.speed ?? 6;
+      const str = player.strength ?? 6;
+      const end = player.endurance ?? 6;
+      document.getElementById("edit-speed").value = spd;
+      document.getElementById("val-speed").textContent = spd;
+      document.getElementById("edit-strength").value = str;
+      document.getElementById("val-strength").textContent = str;
+      document.getElementById("edit-endurance").value = end;
+      document.getElementById("val-endurance").textContent = end;
+
+      document.getElementById("player-modal-title").textContent = player.isGuest
+        ? `Invitado: ${player.name}`
+        : `Perfil de ${player.name}`;
+
+      document.getElementById("player-modal").showModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Event wiring
+    document.getElementById("btn-identify").addEventListener("click", () => {
+      const input = document.getElementById("whatsapp-input").value;
+      parsedPlayers = parseWhatsAppMessage(input);
+      renderIdentifiedPlayers();
+      generateTeams();
+    });
+
+    document.getElementById("btn-clear-input").addEventListener("click", () => {
+      document.getElementById("whatsapp-input").value = "";
+      parsedPlayers = [];
+      teamBlack = [];
+      teamWhite = [];
+      renderIdentifiedPlayers();
+      renderTeams();
+    });
+
+    document.getElementById("toggle-include-bench").addEventListener("change", () => {
+      generateTeams();
+    });
+
+    document.getElementById("btn-generate-teams").addEventListener("click", generateTeams);
+    document.getElementById("btn-regenerate").addEventListener("click", generateTeams);
+    document.getElementById("btn-copy-teams").addEventListener("click", copyTeamsToClipboard);
+    document.getElementById("btn-cancel-swap").addEventListener("click", () => {
+      swapSource = null;
+      updateSwapBanner();
+      renderTeams();
+    });
+
+    // Modal slider live values & close/save
+    ["speed", "strength", "endurance"].forEach(attr => {
+      document.getElementById(`edit-${attr}`).addEventListener("input", e => {
+        document.getElementById(`val-${attr}`).textContent = e.target.value;
+      });
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      document.getElementById("player-modal").close();
+    });
+    document.getElementById("btn-cancel-modal").addEventListener("click", () => {
+      document.getElementById("player-modal").close();
+    });
+
+    document.getElementById("player-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("edit-player-id").value;
+      const updatedFields = {
+        name: document.getElementById("edit-name").value.trim() || "Jugador",
+        nationality: document.getElementById("edit-nationality").value,
+        age: document.getElementById("edit-age").value ? Number(document.getElementById("edit-age").value) : null,
+        height: document.getElementById("edit-height").value ? Number(document.getElementById("edit-height").value) : null,
+        weight: document.getElementById("edit-weight").value ? Number(document.getElementById("edit-weight").value) : null,
+        position: document.getElementById("edit-position").value,
+        speed: Number(document.getElementById("edit-speed").value),
+        strength: Number(document.getElementById("edit-strength").value),
+        endurance: Number(document.getElementById("edit-endurance").value)
+      };
+
+      const item = parsedPlayers.find(x => x.player && x.player.id === id);
+      if (item) Object.assign(item.player, updatedFields);
+
+      const dbItem = PLAYERS_DB.find(x => x.id === id);
+      if (dbItem) Object.assign(dbItem, updatedFields);
+
+      [teamBlack, teamWhite].forEach(arr => {
+        const p = arr.find(x => x.id === id);
+        if (p) Object.assign(p, updatedFields);
+      });
+
+      document.getElementById("player-modal").close();
+      renderIdentifiedPlayers();
+      renderTeams();
+    });
+
+    // Initial render
+    renderFilters();
+    parsedPlayers = parseWhatsAppMessage(document.getElementById("whatsapp-input").value);
+    renderIdentifiedPlayers();
+    generateTeams();
+  </script>
+
+
+</body></html>

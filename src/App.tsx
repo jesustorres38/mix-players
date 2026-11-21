@@ -1,34 +1,155 @@
-import { useState } from "react"
-import "./App.css"
-import Balanced from "./components/Balanced"
-import Random from "./components/Random"
+import { Clock3 } from 'lucide-react'
+import { useReducer, useState } from 'react'
+import database from './data/players.json'
+import { generateTeams } from './domain/generateTeams'
+import { activePlayers, buildRoster } from './domain/matchPlayers'
+import { parseMessage } from './domain/parseMessage'
+import type { Player } from './domain/types'
+import { MessageInput } from './components/MessageInput'
+import { ModeSelector } from './components/ModeSelector'
+import { PlayerProfileDialog } from './components/PlayerProfileDialog'
+import { PlayerReviewList } from './components/PlayerReviewList'
+import { TeamsSection } from './components/TeamsSection'
+import { initialState, matchReducer } from './state/matchReducer'
 
-function App() {
-  const [option, setOption] = useState(true)
-  
+const players = database as Player[]
+
+export default function App() {
+  const [state, dispatch] = useReducer(matchReducer, initialState)
+  const [profileKey, setProfileKey] = useState<string | null>(null)
+  const [parseError, setParseError] = useState<string | null>(null)
+  const [generateError, setGenerateError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [focusToken, setFocusToken] = useState(0)
+
+  const profile = state.roster.find((entry) => entry.key === profileKey && entry.player)
+  const pending = state.roster.filter((entry) => !entry.player && entry.plays).length
+
+  const identify = () => {
+    setGenerateError(null)
+    setNotice(null)
+    if (!state.message.trim()) {
+      setParseError('Pega primero el mensaje de WhatsApp.')
+      return
+    }
+    const parsed = parseMessage(state.message)
+    if (parsed.entries.length === 0) {
+      setParseError('No se encontró ninguna lista numerada. Comprueba que el mensaje tenga el formato «1 - Nombre».')
+      dispatch({ type: 'identify', roster: [], openSlots: parsed.openSlots })
+      return
+    }
+    setParseError(null)
+    dispatch({ type: 'identify', roster: buildRoster(parsed.entries, players), openSlots: parsed.openSlots })
+  }
+
+  const generate = (regenerate: boolean) => {
+    const pool = activePlayers(state.roster)
+    setNotice(null)
+    if (pool.length < 2) {
+      setGenerateError(
+        state.roster.length === 0
+          ? 'Primero identifica a los jugadores del mensaje.'
+          : 'Se necesitan al menos 2 jugadores para generar equipos.',
+      )
+      return
+    }
+    setGenerateError(
+      pending > 0
+        ? `${pending === 1 ? 'Falta 1 nombre' : `Faltan ${pending} nombres`} por identificar y no ${pending === 1 ? 'entra' : 'entran'} en los equipos.`
+        : null,
+    )
+    const mode = regenerate && state.generatedMode ? state.generatedMode : state.mode
+    const result = generateTeams(pool, mode, regenerate ? state.teams : null)
+    dispatch({ type: 'setTeams', teams: result.teams, mode, reinforcements: result.reinforcements })
+    if (regenerate && result.unchanged) setNotice('Este modo no tiene otro reparto posible con estos jugadores.')
+    if (!regenerate) setFocusToken((token) => token + 1)
+  }
+
   return (
-    <>
-      <div className='container'>
-        <label className='label-one' htmlFor='flexSwitchCheckDefault'>
-          Balanced
-        </label>
-        <div className='form-switch'>
-          <input
-            className='form-check-input'
-            type='checkbox'
-            role='switch'
-            id='flexSwitchCheckDefault'
-            onChange={() => setOption(!option)}
-          />
+    <div className="flex min-h-dvh flex-col">
+      <a href="#mensaje" className="sr-only rounded-lg bg-charcoal px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">
+        Saltar al mensaje
+      </a>
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-charcoal text-[#ff8a50]">
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M2.500 12h19M12 2.500v19M5.300 5.300c3.300 3.600 3.300 9.800 0 13.400M18.700 5.300c-3.300 3.600-3.300 9.800 0 13.400" />
+              </svg>
+            </span>
+            <h1 className="truncate font-display text-lg font-bold sm:text-xl">Basket Miércoles 20h</h1>
+          </div>
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-subtle min-[400px]:inline-flex px-2.5 py-1 font-mono text-[13px] text-muted">
+            <Clock3 className="size-3.5 text-accent" aria-hidden="true" />
+            <span aria-hidden="true">Mié · 20:00</span>
+            <span className="sr-only">Miércoles a las 20:00</span>
+          </span>
         </div>
-        <label className='' htmlFor='flexSwitchCheckDefault'>
-          Random
-        </label>
-      </div>
+      </header>
 
-      {option ? <Balanced /> : <Random />}
-    </>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 sm:px-5 sm:py-8">
+        <section aria-labelledby="titulo-mensaje" className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-6">
+          <MessageInput
+            value={state.message}
+            error={parseError}
+            onChange={(message) => { setParseError(null); dispatch({ type: 'setMessage', message }) }}
+            onIdentify={identify}
+            onClear={() => { setParseError(null); setGenerateError(null); setNotice(null); dispatch({ type: 'clear' }); document.getElementById('mensaje')?.focus() }}
+          />
+          <p role="status" className="sr-only">
+            {state.identified && state.roster.length > 0 ? `${state.roster.length} jugadores detectados.` : ''}
+          </p>
+          {state.roster.length > 0 && (
+            <PlayerReviewList
+              roster={state.roster}
+              onOpen={setProfileKey}
+              onTogglePlays={(key) => dispatch({ type: 'togglePlays', key })}
+              onConfirm={(key, player) => dispatch({ type: 'confirmSuggestion', key, player })}
+              onGuest={(key) => dispatch({ type: 'addGuest', key })}
+            />
+          )}
+        </section>
+
+        <section aria-labelledby="titulo-generar">
+          <ModeSelector
+            mode={state.mode}
+            error={generateError}
+            outdated={state.teamsOutdated}
+            onChange={(mode) => dispatch({ type: 'setMode', mode })}
+            onGenerate={() => generate(false)}
+          />
+        </section>
+
+        {state.teams && state.generatedMode && (
+          <section aria-labelledby="titulo-equipos">
+            <TeamsSection
+              teams={state.teams}
+              roster={state.roster}
+              mode={state.generatedMode}
+              reinforcements={state.reinforcements}
+              swapId={state.swapId}
+              notice={notice}
+              focusToken={focusToken}
+              onRegenerate={() => generate(true)}
+              onOpen={(player) => setProfileKey(state.roster.find((entry) => entry.player?.id === player.id)?.key ?? null)}
+              onPickSwap={(id) => { setNotice(null); dispatch({ type: 'pickSwap', id }) }}
+              onCancelSwap={() => dispatch({ type: 'cancelSwap' })}
+              onMove={(id) => { setNotice(null); dispatch({ type: 'move', id }) }}
+            />
+          </section>
+        )}
+      </main>
+
+      {profile && (
+        <PlayerProfileDialog
+          key={profile.key}
+          entry={profile}
+          onClose={() => setProfileKey(null)}
+          onSaveGuest={(key, player) => dispatch({ type: 'updateGuest', key, player })}
+        />
+      )}
+    </div>
   )
 }
-
-export default App
