@@ -8,7 +8,6 @@ export type Position =
 export interface Player {
   id: string
   name: string
-  age: number | null
   height: number | null
   weight: number | null
   position: Position | null
@@ -41,18 +40,18 @@ export interface RosterEntry {
   emoji: string
   section: Section
   status: EntryStatus
-  plays: boolean
   player: Player | null
   suggestions: Player[]
 }
 
 export type ModeId =
   | 'balanced'
-  | 'tall-short'
+  | 'random'
+  | 'tall-rest'
+  | 'europe-latam'
   | 'europe-row'
   | 'latam-row'
-  | 'latam-europe'
-  | 'random'
+  | 'spain-row'
 
 export interface Teams {
   black: string[]

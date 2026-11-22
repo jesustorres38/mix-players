@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check, Copy, RefreshCw } from 'lucide-react'
+import { Check, Copy, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatWhatsApp } from '../domain/formatWhatsApp'
 import { MODES } from '../domain/generateTeams'
@@ -11,13 +11,10 @@ interface TeamsSectionProps {
   roster: RosterEntry[]
   mode: ModeId
   reinforcements: number
-  swapId: string | null
   notice: string | null
   focusToken: number
   onRegenerate: () => void
   onOpen: (player: Player) => void
-  onPickSwap: (id: string) => void
-  onCancelSwap: () => void
   onMove: (id: string) => void
 }
 
@@ -39,8 +36,8 @@ async function copyText(text: string) {
 }
 
 export function TeamsSection({
-  teams, roster, mode, reinforcements, swapId, notice, focusToken,
-  onRegenerate, onOpen, onPickSwap, onCancelSwap, onMove,
+  teams, roster, mode, reinforcements, notice, focusToken,
+  onRegenerate, onOpen, onMove,
 }: TeamsSectionProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const pendingFocus = useRef<string | null>(null)
@@ -52,8 +49,6 @@ export function TeamsSection({
   const black = resolve(teams.black)
   const white = resolve(teams.white)
   const info = MODES.find((item) => item.id === mode)!
-  const swapPlayer = swapId ? entries.get(swapId)?.player ?? null : null
-  const swapTarget = swapId && teams.black.includes(swapId) ? 'Team Blanco' : 'Team Negro'
 
   useEffect(() => {
     if (focusToken === 0) return
@@ -68,18 +63,6 @@ export function TeamsSection({
   })
 
   useEffect(() => setCopyState('idle'), [teams])
-
-  const handleSwap = (player: Player) => {
-    pendingFocus.current = `swap-${player.id}`
-    if (swapPlayer && swapId !== player.id && teams.black.includes(swapId!) !== teams.black.includes(player.id)) {
-      setMessage(`${swapPlayer.name} y ${player.name} intercambiados.`)
-    } else if (swapId === player.id) {
-      setMessage('Intercambio cancelado.')
-    } else {
-      setMessage('')
-    }
-    onPickSwap(player.id)
-  }
 
   const handleMove = (player: Player) => {
     const target = teams.black.includes(player.id) ? 'Team Blanco' : 'Team Negro'
@@ -123,28 +106,12 @@ export function TeamsSection({
         </div>
       </div>
 
-      {swapPlayer && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent bg-accent-soft px-4 py-2 text-on-accent-soft">
-          <p className="flex items-center gap-2 text-sm">
-            <ArrowLeftRight className="size-4 shrink-0" aria-hidden="true" />
-            Elige un jugador de {swapTarget} para intercambiarlo por {swapPlayer.name}.
-          </p>
-          <button
-            type="button"
-            onClick={() => { pendingFocus.current = `swap-${swapPlayer.id}`; setMessage('Intercambio cancelado.'); onCancelSwap() }}
-            className="min-h-11 rounded-md px-2 text-sm font-semibold underline"
-          >
-            Cancelar intercambio
-          </button>
-        </div>
-      )}
-
       {notes.map((note) => <p key={note} className="text-sm text-muted">{note}</p>)}
       {notice && <p aria-hidden="true" className="text-sm font-medium text-on-warn">{notice}</p>}
 
       <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-6">
-        <TeamCard team="black" caption={info.sides?.[0]} players={black} swapId={swapId} swapActive={!!swapId} onOpen={onOpen} onSwap={handleSwap} onMove={handleMove} />
-        <TeamCard team="white" caption={info.sides?.[1]} players={white} swapId={swapId} swapActive={!!swapId} onOpen={onOpen} onSwap={handleSwap} onMove={handleMove} />
+        <TeamCard team="black" caption={info.sides?.[0]} players={black} onOpen={onOpen} onMove={handleMove} />
+        <TeamCard team="white" caption={info.sides?.[1]} players={white} onOpen={onOpen} onMove={handleMove} />
       </div>
 
       <p role="status" aria-live="polite" className={copyState === 'error' ? 'text-sm font-medium text-danger' : copyState === 'done' ? 'text-sm font-medium text-on-ok' : 'sr-only'}>

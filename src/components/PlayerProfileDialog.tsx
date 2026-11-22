@@ -22,7 +22,6 @@ const PHYSICAL = [
 ] as const
 
 const NUMERIC = [
-  { key: 'age', label: 'Edad', min: 14, max: 80 },
   { key: 'height', label: 'Altura (cm)', min: 140, max: 230 },
   { key: 'weight', label: 'Peso (kg)', min: 40, max: 180 },
 ] as const
@@ -34,7 +33,6 @@ const show = (value: number | null, unit = '') => (value === null ? 'Sin dato' :
 function ReadOnlyProfile({ player }: { player: Player }) {
   const facts = [
     ['Nacionalidad', getCountry(player.nationality)?.label ?? 'Sin dato'],
-    ['Edad', show(player.age, ' años')],
     ['Altura', show(player.height, ' cm')],
     ['Peso', show(player.weight, ' kg')],
     ['Posición', positionLabel(player.position)],

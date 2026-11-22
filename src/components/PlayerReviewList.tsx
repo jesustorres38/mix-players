@@ -1,18 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { MATCH_CAPACITY } from '../domain/matchPlayers'
 import type { Player, RosterEntry } from '../domain/types'
-import { Badge } from './ui/Badge'
 import { PlayerRow } from './PlayerRow'
 
 interface PlayerReviewListProps {
   roster: RosterEntry[]
   onOpen: (key: string) => void
-  onTogglePlays: (key: string) => void
   onConfirm: (key: string, player: Player) => void
   onGuest: (key: string) => void
 }
 
-export function PlayerReviewList({ roster, onOpen, onTogglePlays, onConfirm, onGuest }: PlayerReviewListProps) {
+export function PlayerReviewList({ roster, onOpen, onConfirm, onGuest }: PlayerReviewListProps) {
   // A resolved row moves to another group, so keep keyboard focus on it.
   const pendingFocus = useRef<string | null>(null)
   useEffect(() => {
@@ -22,40 +19,30 @@ export function PlayerReviewList({ roster, onOpen, onTogglePlays, onConfirm, onG
   })
 
   const taken = new Set(roster.flatMap((entry) => entry.player?.id ?? []))
-  const unresolved = roster.filter((entry) => !entry.player)
-  const confirmed = roster.filter((entry) => entry.player && entry.section === 'main')
-  const bench = roster.filter((entry) => entry.player && entry.section === 'bench')
-  const playing = roster.filter((entry) => entry.player && entry.plays).length
-
   const groups = [
-    { id: 'sin-identificar', title: 'Sin identificar', entries: unresolved },
-    { id: 'confirmados', title: 'Confirmados', entries: confirmed },
-    { id: 'banquillo', title: 'Banquillo', entries: bench },
+    { id: 'sin-identificar', title: 'Sin identificar', entries: roster.filter((entry) => !entry.player) },
+    { id: 'confirmados', title: 'Confirmados', entries: roster.filter((entry) => entry.player && entry.section === 'main') },
+    { id: 'banquillo', title: 'Banquillo', entries: roster.filter((entry) => entry.player && entry.section === 'bench') },
   ].filter((group) => group.entries.length > 0)
+  const identified = roster.filter((entry) => entry.player).length
 
   return (
-    <div className="flex flex-col gap-4 border-t border-line pt-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">Jugadores identificados</h3>
-        <div className="flex flex-wrap gap-1.5">
-          <Badge tone="ok"><span className="font-mono">{playing}/{MATCH_CAPACITY}</span> juegan</Badge>
-          {bench.length > 0 && <Badge tone="warn"><span className="font-mono">{bench.length}</span> en banquillo</Badge>}
-          {unresolved.length > 0 && <Badge tone="danger"><span className="font-mono">{unresolved.length}</span> sin identificar</Badge>}
-        </div>
-      </div>
+    <div className="flex flex-col gap-3 border-t border-line pt-4">
+      <h3 className="text-sm font-semibold">
+        Jugadores identificados <span className="font-mono font-medium text-muted">({identified})</span>
+      </h3>
       {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`grupo-${group.id}`} className="flex flex-col gap-2">
-          <h4 id={`grupo-${group.id}`} className="text-sm font-medium text-muted">
+        <section key={group.id} aria-labelledby={`grupo-${group.id}`} className="flex flex-col gap-1.5">
+          <h4 id={`grupo-${group.id}`} className="text-xs font-medium text-muted">
             {group.title} <span className="font-mono">({group.entries.length})</span>
           </h4>
-          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="flex flex-wrap gap-1.5">
             {group.entries.map((entry) => (
               <PlayerRow
                 key={entry.key}
                 entry={entry}
                 suggestions={entry.suggestions.filter((player) => !taken.has(player.id))}
                 onOpen={onOpen}
-                onTogglePlays={onTogglePlays}
                 onConfirm={(key, player) => { pendingFocus.current = key; onConfirm(key, player) }}
                 onGuest={(key) => { pendingFocus.current = key; onGuest(key) }}
               />

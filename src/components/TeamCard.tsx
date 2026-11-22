@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowLeftRight, Shirt } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Shirt } from 'lucide-react'
 import type { Player } from '../domain/types'
 import { Flag } from './ui/Flag'
 
@@ -6,14 +6,11 @@ interface TeamCardProps {
   team: 'black' | 'white'
   caption?: string
   players: Player[]
-  swapId: string | null
-  swapActive: boolean
   onOpen: (player: Player) => void
-  onSwap: (player: Player) => void
   onMove: (player: Player) => void
 }
 
-export function TeamCard({ team, caption, players, swapId, swapActive, onOpen, onSwap, onMove }: TeamCardProps) {
+export function TeamCard({ team, caption, players, onOpen, onMove }: TeamCardProps) {
   const dark = team === 'black'
   const name = dark ? 'Team Negro' : 'Team Blanco'
   const other = dark ? 'Team Blanco' : 'Team Negro'
@@ -57,15 +54,8 @@ export function TeamCard({ team, caption, players, swapId, swapActive, onOpen, o
       ) : (
         <ul aria-label={`Jugadores de ${name}`} className="flex flex-col gap-0.5">
           {players.map((player) => {
-            const selected = swapId === player.id
-            const canComplete = swapActive && !selected
             return (
-              <li
-                key={player.id}
-                className={`flex items-center gap-1 rounded-lg pl-1 ${
-                  selected ? `ring-2 ${dark ? 'bg-charcoal-2 ring-[#ffb596]' : 'bg-accent-soft ring-accent'}` : ''
-                }`}
-              >
+              <li key={player.id} className="flex items-center gap-1 rounded-lg pl-1">
                 <button
                   type="button"
                   onClick={() => onOpen(player)}
@@ -74,17 +64,6 @@ export function TeamCard({ team, caption, players, swapId, swapActive, onOpen, o
                 >
                   <Flag nationality={player.nationality} />
                   <span className="truncate font-semibold">{player.name}</span>
-                </button>
-                <button
-                  id={`swap-${player.id}`}
-                  type="button"
-                  onClick={() => onSwap(player)}
-                  aria-pressed={selected}
-                  aria-label={canComplete ? `Elegir a ${player.name} para el intercambio` : `Intercambiar a ${player.name}`}
-                  title="Intercambiar jugador"
-                  className={iconButton}
-                >
-                  <ArrowLeftRight className="size-[18px]" aria-hidden="true" />
                 </button>
                 <button
                   id={`move-${player.id}`}

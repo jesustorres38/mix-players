@@ -23,7 +23,7 @@ export default function App() {
   const [focusToken, setFocusToken] = useState(0)
 
   const profile = state.roster.find((entry) => entry.key === profileKey && entry.player)
-  const pending = state.roster.filter((entry) => !entry.player && entry.plays).length
+  const pending = state.roster.filter((entry) => !entry.player).length
 
   const identify = () => {
     setGenerateError(null)
@@ -81,11 +81,6 @@ export default function App() {
             </span>
             <h1 className="truncate font-display text-lg font-bold sm:text-xl">Basket Miércoles 20h</h1>
           </div>
-          <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-subtle min-[400px]:inline-flex px-2.5 py-1 font-mono text-[13px] text-muted">
-            <Clock3 className="size-3.5 text-accent" aria-hidden="true" />
-            <span aria-hidden="true">Mié · 20:00</span>
-            <span className="sr-only">Miércoles a las 20:00</span>
-          </span>
         </div>
       </header>
 
@@ -105,7 +100,6 @@ export default function App() {
             <PlayerReviewList
               roster={state.roster}
               onOpen={setProfileKey}
-              onTogglePlays={(key) => dispatch({ type: 'togglePlays', key })}
               onConfirm={(key, player) => dispatch({ type: 'confirmSuggestion', key, player })}
               onGuest={(key) => dispatch({ type: 'addGuest', key })}
             />
@@ -129,13 +123,10 @@ export default function App() {
               roster={state.roster}
               mode={state.generatedMode}
               reinforcements={state.reinforcements}
-              swapId={state.swapId}
               notice={notice}
               focusToken={focusToken}
               onRegenerate={() => generate(true)}
               onOpen={(player) => setProfileKey(state.roster.find((entry) => entry.player?.id === player.id)?.key ?? null)}
-              onPickSwap={(id) => { setNotice(null); dispatch({ type: 'pickSwap', id }) }}
-              onCancelSwap={() => dispatch({ type: 'cancelSwap' })}
               onMove={(id) => { setNotice(null); dispatch({ type: 'move', id }) }}
             />
           </section>

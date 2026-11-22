@@ -1,20 +1,20 @@
-import { getCountry, type Region } from './regions'
+import { getCountry, type Country } from './regions'
 import type { ModeId, Player, Position, Teams } from './types'
 
 export interface ModeInfo {
   id: ModeId
   title: string
-  description: string
   sides?: [string, string]
 }
 
 export const MODES: ModeInfo[] = [
-  { id: 'balanced', title: 'Equilibrados', description: 'Reparte físico, altura y posiciones lo más parejo posible.' },
-  { id: 'tall-short', title: 'Altos vs Bajos', description: 'Los más altos contra los más bajos.', sides: ['Altos', 'Bajos'] },
-  { id: 'europe-row', title: 'Europeos vs Resto del mundo', description: 'Jugadores europeos contra el resto.', sides: ['Europa', 'Resto del mundo'] },
-  { id: 'latam-row', title: 'Latinoamericanos vs Resto del mundo', description: 'Jugadores latinoamericanos contra el resto.', sides: ['Latinoamérica', 'Resto del mundo'] },
-  { id: 'latam-europe', title: 'Latinoamérica vs Europa', description: 'El clásico entre los dos continentes.', sides: ['Latinoamérica', 'Europa'] },
-  { id: 'random', title: 'Random', description: 'Dos equipos completamente al azar.' },
+  { id: 'balanced', title: 'Equilibrado' },
+  { id: 'random', title: 'Random' },
+  { id: 'tall-rest', title: 'Altos vs Resto', sides: ['Altos', 'Resto'] },
+  { id: 'europe-latam', title: 'Europa vs Latam', sides: ['Europa', 'Latam'] },
+  { id: 'europe-row', title: 'Europa vs RoW', sides: ['Europa', 'RoW'] },
+  { id: 'latam-row', title: 'Latam vs RoW', sides: ['Latam', 'RoW'] },
+  { id: 'spain-row', title: 'España vs RoW', sides: ['España', 'RoW'] },
 ]
 
 export interface GenerationResult {
@@ -208,10 +208,17 @@ function splitByHeight(players: Player[]): Teams {
   return toTeams(players, best.inBlack)
 }
 
-const REGION_SIDES: Partial<Record<ModeId, (region: Region | null) => 'black' | 'white' | null>> = {
-  'europe-row': (region) => (region === null ? null : region === 'europe' ? 'black' : 'white'),
-  'latam-row': (region) => (region === null ? null : region === 'latam' ? 'black' : 'white'),
-  'latam-europe': (region) => (region === 'latam' ? 'black' : region === 'europe' ? 'white' : null),
+type Side = 'black' | 'white' | null
+
+const versusRest = (isHome: (country: Country) => boolean) => (country: Country | null): Side =>
+  country === null ? null : isHome(country) ? 'black' : 'white'
+
+const REGION_SIDES: Partial<Record<ModeId, (country: Country | null) => Side>> = {
+  'europe-latam': (country) =>
+    country?.region === 'europe' ? 'black' : country?.region === 'latam' ? 'white' : null,
+  'europe-row': versusRest((country) => country.region === 'europe'),
+  'latam-row': versusRest((country) => country.region === 'latam'),
+  'spain-row': versusRest((country) => country.value === 'Spain'),
 }
 
 export function generateTeams(
@@ -227,7 +234,7 @@ export function generateTeams(
 
   const regionSide = REGION_SIDES[mode]
   if (regionSide) {
-    const sides = players.map((player) => regionSide(getCountry(player.nationality)?.region ?? null))
+    const sides = players.map((player) => regionSide(getCountry(player.nationality)))
     const balance = balanceObjective(players)
     const objective: Objective = (inBlack) => {
       let misplaced = 0
@@ -241,7 +248,7 @@ export function generateTeams(
     reinforcements = players.filter((player, index) =>
       sides[index] === null || (sides[index] === 'black') !== black.has(player.id),
     ).length
-  } else if (mode === 'tall-short') {
+  } else if (mode === 'tall-rest') {
     teams = splitByHeight(players)
   } else if (mode === 'random') {
     teams = randomSplit(players, rng)

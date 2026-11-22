@@ -12,13 +12,14 @@ interface MessageInputProps {
 
 const PLACEHOLDER = `🏀 Wednesday, November 18th- 20h 🏀
 
-1 - Jose 🌶️
-2 - Emanuele
-3 - Nestor
+1 - Jose
+2 - Nestor
+3 - Matias
 ...
 
 Bench:
-13- John`
+13- John
+14- Jesus`
 
 export function MessageInput({ value, error, onChange, onIdentify, onClear }: MessageInputProps) {
   const submit = (event: FormEvent) => {

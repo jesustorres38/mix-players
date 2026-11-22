@@ -131,11 +131,10 @@ describe('buildRoster', () => {
   it('removes duplicates', () => {
     expect(roster('1 - Jose\n2 - JOSÉ\n3 - Pancho')).toHaveLength(2)
   })
-  it('promotes bench players into open slots up to 12', () => {
+  it('everyone on the list plays, including the bench', () => {
     expect(activePlayers(roster(NOV_18))).toHaveLength(12)
-    const full = `${NOV_11.replace('13-', '13- Juan')}`
-    const juan = roster(full).find((e) => e.rawName === 'Juan')!
-    expect(juan.plays).toBe(false)
+    const full = NOV_11.replace('13-', '13- Juan')
+    expect(activePlayers(roster(full)).map((p) => p.name)).toContain('Juan')
   })
 })
 
@@ -179,17 +178,29 @@ describe('generateTeams', () => {
     expect(splitKey(second.teams)).not.toBe(splitKey(first))
   })
   it('tall vs short separates by height and reports a repeat', () => {
-    const first = generateTeams(twelve, 'tall-short')
+    const first = generateTeams(twelve, 'tall-rest')
     const h = (ids: string[]) => ids.map((id) => db.find((p) => p.id === id)!.height!)
     expect(Math.min(...h(first.teams.black))).toBeGreaterThanOrEqual(Math.max(...h(first.teams.white)))
-    expect(generateTeams(twelve, 'tall-short', first.teams).unchanged).toBe(true)
+    expect(generateTeams(twelve, 'tall-rest', first.teams).unchanged).toBe(true)
   })
   it('region modes keep sides and count reinforcements', () => {
-    const { teams, reinforcements } = generateTeams(twelve, 'latam-europe', null, seeded())
+    const { teams, reinforcements } = generateTeams(twelve, 'europe-latam', null, seeded())
     const region = (id: string) => getCountry(db.find((p) => p.id === id)!.nationality)?.region
-    expect(teams.black.filter((id) => region(id) === 'latam').length).toBeGreaterThanOrEqual(4)
-    expect(teams.white.filter((id) => region(id) === 'europe').length).toBeGreaterThanOrEqual(5)
+    expect(teams.black.filter((id) => region(id) === 'europe')).toHaveLength(6)
+    expect(teams.white.filter((id) => region(id) === 'latam')).toHaveLength(4)
     expect(reinforcements).toBeGreaterThanOrEqual(1)
+  })
+  it('spain vs row puts every Spanish player together', () => {
+    const { teams } = generateTeams(twelve, 'spain-row', null, seeded())
+    const spanish = twelve.filter((p) => p.nationality === 'Spain').map((p) => p.id)
+    expect(teams.black).toEqual(expect.arrayContaining(spanish))
+    expect(teams.black).toHaveLength(6)
+  })
+  it('exposes the seven requested filters in order', () => {
+    expect(MODES.map((m) => m.title)).toEqual([
+      'Equilibrado', 'Random', 'Altos vs Resto', 'Europa vs Latam',
+      'Europa vs RoW', 'Latam vs RoW', 'España vs RoW',
+    ])
   })
 })
 

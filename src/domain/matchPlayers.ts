@@ -1,8 +1,6 @@
 import { editDistance, normalizeName } from './normalize'
 import type { ParsedEntry, Player, RosterEntry } from './types'
 
-export const MATCH_CAPACITY = 12
-
 function findSuggestions(name: string, database: Player[], taken: Set<string>): Player[] {
   const target = normalizeName(name)
   const firstWord = target.split(' ')[0]
@@ -33,20 +31,15 @@ export function buildRoster(entries: ParsedEntry[], database: Player[]): RosterE
     unique.flatMap((entry) => byName.get(normalizeName(entry.name))?.id ?? []),
   )
 
-  let freeSpots = Math.max(0, MATCH_CAPACITY - unique.filter((e) => e.section === 'main').length)
-
   return unique.map((entry, index) => {
     const player = byName.get(normalizeName(entry.name)) ?? null
     const suggestions = player ? [] : findSuggestions(entry.name, database, taken)
-    const promoted = entry.section === 'bench' && freeSpots > 0
-    if (promoted) freeSpots--
     return {
       key: `entry-${index}`,
       rawName: entry.name,
       emoji: entry.emoji,
       section: entry.section,
       status: player ? 'registered' : suggestions.length ? 'suggested' : 'unrecognized',
-      plays: entry.section === 'main' || promoted,
       player,
       suggestions,
     }
@@ -57,7 +50,6 @@ export function createGuest(key: string, name: string): Player {
   return {
     id: `guest-${key}`,
     name,
-    age: null,
     height: null,
     weight: null,
     position: null,
@@ -69,5 +61,5 @@ export function createGuest(key: string, name: string): Player {
 }
 
 export function activePlayers(roster: RosterEntry[]): Player[] {
-  return roster.flatMap((entry) => (entry.plays && entry.player ? [entry.player] : []))
+  return roster.flatMap((entry) => (entry.player ? [entry.player] : []))
 }
