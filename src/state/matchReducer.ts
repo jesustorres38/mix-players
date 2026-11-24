@@ -33,6 +33,7 @@ export type MatchAction =
   | { type: 'confirmSuggestion'; key: string; player: Player }
   | { type: 'addGuest'; key: string }
   | { type: 'updateGuest'; key: string; player: Player }
+  | { type: 'savePlayer'; key: string; player: Player }
   | { type: 'setTeams'; teams: Teams; mode: ModeId; reinforcements: number }
   | { type: 'move'; id: string }
 
@@ -93,6 +94,16 @@ export function matchReducer(state: MatchState, action: MatchAction): MatchState
         ...state,
         roster: updateEntry(state.roster, action.key, (entry) => ({ ...entry, player: action.player })),
       }
+    case 'savePlayer': {
+      // A stored guest gets a new id: swap it in the team lists so nobody moves.
+      const previous = state.roster.find((entry) => entry.key === action.key)?.player?.id
+      const swap = (ids: string[]) => ids.map((id) => (id === previous ? action.player.id : id))
+      return {
+        ...state,
+        roster: updateEntry(state.roster, action.key, (entry) => ({ ...entry, status: 'registered', player: action.player })),
+        teams: state.teams && { black: swap(state.teams.black), white: swap(state.teams.white) },
+      }
+    }
     case 'setTeams':
       return {
         ...state,

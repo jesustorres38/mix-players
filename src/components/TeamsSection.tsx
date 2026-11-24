@@ -1,4 +1,4 @@
-import { Check, Copy, RefreshCw } from 'lucide-react'
+import { Check, Copy, RefreshCw, Save } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatWhatsApp } from '../domain/formatWhatsApp'
 import { MODES } from '../domain/generateTeams'
@@ -16,6 +16,8 @@ interface TeamsSectionProps {
   onRegenerate: () => void
   onOpen: (player: Player) => void
   onMove: (id: string) => void
+  /** Only passed for admins: stores the match in the history. */
+  onSave?: () => Promise<void>
 }
 
 async function copyText(text: string) {
@@ -37,7 +39,7 @@ async function copyText(text: string) {
 
 export function TeamsSection({
   teams, roster, mode, reinforcements, notice, focusToken,
-  onRegenerate, onOpen, onMove,
+  onRegenerate, onOpen, onMove, onSave,
 }: TeamsSectionProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const pendingFocus = useRef<string | null>(null)
@@ -62,7 +64,22 @@ export function TeamsSection({
     pendingFocus.current = null
   })
 
-  useEffect(() => setCopyState('idle'), [teams])
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'done' | 'error'>('idle')
+
+  useEffect(() => { setCopyState('idle'); setSaveState('idle') }, [teams])
+
+  const handleSave = async () => {
+    if (!onSave) return
+    setSaveState('saving')
+    try {
+      await onSave()
+      setSaveState('done')
+      setMessage('Partido guardado en el historial.')
+    } catch (err) {
+      setSaveState('error')
+      setMessage(`No se pudo guardar el partido: ${(err as Error).message}`)
+    }
+  }
 
   const handleMove = (player: Player) => {
     const target = teams.black.includes(player.id) ? 'Team Blanco' : 'Team Negro'
@@ -99,6 +116,12 @@ export function TeamsSection({
           <Button onClick={onRegenerate} className="grow sm:grow-0">
             <RefreshCw aria-hidden="true" /> Regenerar
           </Button>
+          {onSave && (
+            <Button onClick={handleSave} disabled={saveState === 'saving' || saveState === 'done'} className="grow sm:grow-0">
+              {saveState === 'done' ? <Check aria-hidden="true" /> : <Save aria-hidden="true" />}
+              {saveState === 'done' ? 'Guardado' : saveState === 'saving' ? 'Guardando…' : 'Guardar partido'}
+            </Button>
+          )}
           <Button variant="primary" onClick={handleCopy} className="grow sm:grow-0">
             {copyState === 'done' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {copyState === 'done' ? 'Copiados' : 'Copiar equipos'}
@@ -114,7 +137,7 @@ export function TeamsSection({
         <TeamCard team="white" caption={info.sides?.[1]} players={white} onOpen={onOpen} onMove={handleMove} />
       </div>
 
-      <p role="status" aria-live="polite" className={copyState === 'error' ? 'text-sm font-medium text-danger' : copyState === 'done' ? 'text-sm font-medium text-on-ok' : 'sr-only'}>
+      <p role="status" aria-live="polite" className={copyState === 'error' || saveState === 'error' ? 'text-sm font-medium text-danger' : copyState === 'done' || saveState === 'done' ? 'text-sm font-medium text-on-ok' : 'sr-only'}>
         {notice ?? message}
       </p>
     </div>

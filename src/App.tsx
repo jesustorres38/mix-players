@@ -1,6 +1,5 @@
 import { Clock3 } from 'lucide-react'
-import { useReducer, useState } from 'react'
-import database from './data/players.json'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 import { generateTeams } from './domain/generateTeams'
 import { activePlayers, buildRoster } from './domain/matchPlayers'
 import { parseMessage } from './domain/parseMessage'
@@ -10,9 +9,12 @@ import { ModeSelector } from './components/ModeSelector'
 import { PlayerProfileDialog } from './components/PlayerProfileDialog'
 import { PlayerReviewList } from './components/PlayerReviewList'
 import { TeamsSection } from './components/TeamsSection'
+import { AuthButton } from './components/AuthButton'
+import { MatchHistory } from './components/MatchHistory'
+import { fetchMatches, fetchPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
+import { supabase } from './lib/supabase'
+import { useAdmin } from './lib/useAdmin'
 import { initialState, matchReducer } from './state/matchReducer'
-
-const players = database as Player[]
 
 export default function App() {
   const [state, dispatch] = useReducer(matchReducer, initialState)
@@ -21,6 +23,33 @@ export default function App() {
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [focusToken, setFocusToken] = useState(0)
+  const [players, setPlayers] = useState<Player[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [matches, setMatches] = useState<MatchRecord[]>([])
+  const admin = useAdmin()
+
+  useEffect(() => {
+    fetchPlayers().then(setPlayers, (err: Error) => setLoadError(`No se pudieron cargar los jugadores: ${err.message}`))
+  }, [])
+
+  const loadMatches = useCallback(() => {
+    fetchMatches().then(setMatches, (err: Error) => setLoadError(`No se pudo cargar el historial: ${err.message}`))
+  }, [])
+  useEffect(loadMatches, [loadMatches])
+
+  const handleSavePlayer = async (key: string, player: Player) => {
+    const isNew = player.id.startsWith('guest-')
+    const saved = await savePlayer(player, isNew)
+    setPlayers((current) => (isNew ? [...current, saved] : current.map((item) => (item.id === saved.id ? saved : item))))
+    dispatch({ type: 'savePlayer', key, player: saved })
+  }
+
+  const handleSaveMatch = async () => {
+    if (!state.teams || !state.generatedMode) return
+    const byId = new Map(state.roster.flatMap((entry) => (entry.player ? [[entry.player.id, entry.player] as const] : [])))
+    await saveMatch(state.generatedMode, state.teams, byId)
+    loadMatches()
+  }
 
   const profile = state.roster.find((entry) => entry.key === profileKey && entry.player)
   const pending = state.roster.filter((entry) => !entry.player).length
@@ -81,10 +110,12 @@ export default function App() {
             </span>
             <h1 className="truncate font-display text-lg font-bold sm:text-xl">Basket Miércoles 20h</h1>
           </div>
+          <AuthButton {...admin} />
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 sm:px-5 sm:py-8">
+        {loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{loadError}</p>}
         <section aria-labelledby="titulo-mensaje" className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-6">
           <MessageInput
             value={state.message}
@@ -128,7 +159,14 @@ export default function App() {
               onRegenerate={() => generate(true)}
               onOpen={(player) => setProfileKey(state.roster.find((entry) => entry.player?.id === player.id)?.key ?? null)}
               onMove={(id) => { setNotice(null); dispatch({ type: 'move', id }) }}
+              onSave={admin.isAdmin ? handleSaveMatch : undefined}
             />
+          </section>
+        )}
+
+        {supabase && (
+          <section aria-labelledby="titulo-historial">
+            <MatchHistory matches={matches} isAdmin={admin.isAdmin} onChanged={loadMatches} />
           </section>
         )}
       </main>
@@ -138,7 +176,9 @@ export default function App() {
           key={profile.key}
           entry={profile}
           onClose={() => setProfileKey(null)}
+          isAdmin={admin.isAdmin}
           onSaveGuest={(key, player) => dispatch({ type: 'updateGuest', key, player })}
+          onSavePlayer={handleSavePlayer}
         />
       )}
     </div>

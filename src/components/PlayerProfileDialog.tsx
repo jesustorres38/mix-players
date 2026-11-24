@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Pencil, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { COUNTRIES, getCountry } from '../domain/regions'
 import type { Player, Position, RosterEntry } from '../domain/types'
@@ -67,14 +67,24 @@ function ReadOnlyProfile({ player }: { player: Player }) {
   )
 }
 
-function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (player: Player) => void; onCancel: () => void }) {
+interface FormAction {
+  label: string
+  primary?: boolean
+  run: (player: Player) => void | Promise<void>
+}
+
+function PlayerForm({ player, note, actions, onCancel }: { player: Player; note: string; actions: FormAction[]; onCancel: () => void }) {
   const [draft, setDraft] = useState(player)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const set = (change: Partial<Player>) => setDraft((current) => ({ ...current, ...change }))
   const toNumber = (value: string) => (value === '' ? null : Number(value))
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    const action = actions[Number(submitter?.value ?? 0)] ?? actions[0]
     const next: Record<string, string> = {}
     if (!draft.name.trim()) next.name = 'Escribe un nombre.'
     for (const field of NUMERIC) {
@@ -89,13 +99,21 @@ function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (play
       document.getElementById(`guest-${firstError}`)?.focus()
       return
     }
-    onSave({ ...draft, name: draft.name.trim() })
+    setBusy(true)
+    setSaveError(null)
+    try {
+      await action.run({ ...draft, name: draft.name.trim() })
+    } catch (err) {
+      setSaveError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <p className="rounded-lg bg-accent-soft px-3 py-2 text-sm text-on-accent-soft">
-        Estos datos solo se usan en este partido. Todos son opcionales, salvo el nombre.
+        {note}
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
@@ -111,7 +129,7 @@ function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (play
           </select>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {NUMERIC.map((field) => (
           <div key={field.key}>
             <label htmlFor={`guest-${field.key}`} className="mb-1 block text-sm font-semibold">{field.label}</label>
@@ -130,7 +148,7 @@ function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (play
             {errors[field.key] && <p id={`error-${field.key}`} className="mt-1 text-sm text-danger">{errors[field.key]}</p>}
           </div>
         ))}
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <label htmlFor="guest-position" className="mb-1 block text-sm font-semibold">Posición</label>
           <select id="guest-position" value={draft.position ?? ''} onChange={(e) => set({ position: (e.target.value || null) as Position | null })} className={inputClass}>
             <option value="">Sin dato</option>
@@ -138,8 +156,9 @@ function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (play
           </select>
         </div>
       </div>
-      <fieldset className="grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-3">
-        <legend className="float-left mb-1 w-full text-sm font-semibold">Atributos físicos (1 a 10)</legend>
+      <fieldset className="border-t border-line pt-4">
+        <legend className="float-left mb-2 w-full text-sm font-semibold">Atributos físicos (1 a 10)</legend>
+        <div className="clear-both grid grid-cols-3 gap-3">
         {PHYSICAL.map(([key, label]) => (
           <div key={key}>
             <label htmlFor={`guest-${key}`} className="mb-1 block text-sm">{label}</label>
@@ -149,11 +168,17 @@ function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (play
             </select>
           </div>
         ))}
+        </div>
       </fieldset>
       <div className="flex justify-end gap-2 border-t border-line pt-4">
         <Button onClick={onCancel}>Cancelar</Button>
-        <Button type="submit" variant="primary">Guardar invitado</Button>
+        {actions.map((action, index) => (
+          <Button key={action.label} type="submit" value={index} variant={action.primary ? 'primary' : 'secondary'} disabled={busy}>
+            {action.label}
+          </Button>
+        ))}
       </div>
+      {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}
     </form>
   )
 }
@@ -161,13 +186,17 @@ function GuestForm({ player, onSave, onCancel }: { player: Player; onSave: (play
 interface PlayerProfileDialogProps {
   entry: RosterEntry
   onClose: () => void
+  isAdmin: boolean
   onSaveGuest: (key: string, player: Player) => void
+  /** Persists the player in the database (creates it when it is a guest). */
+  onSavePlayer: (key: string, player: Player) => Promise<void>
 }
 
-export function PlayerProfileDialog({ entry, onClose, onSaveGuest }: PlayerProfileDialogProps) {
+export function PlayerProfileDialog({ entry, isAdmin, onClose, onSaveGuest, onSavePlayer }: PlayerProfileDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const player = entry.player!
   const guest = entry.status === 'guest'
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     // No close() on cleanup: StrictMode would fire onClose and dismiss the dialog.
@@ -198,9 +227,33 @@ export function PlayerProfileDialog({ entry, onClose, onSaveGuest }: PlayerProfi
           </button>
         </header>
         {guest ? (
-          <GuestForm player={player} onCancel={close} onSave={(next) => { onSaveGuest(entry.key, next); close() }} />
+          <PlayerForm
+            player={player}
+            onCancel={close}
+            note={isAdmin
+              ? 'Puedes usar estos datos solo en este partido o guardarlo como jugador registrado. Todos son opcionales, salvo el nombre.'
+              : 'Estos datos solo se usan en este partido. Todos son opcionales, salvo el nombre.'}
+            actions={[
+              ...(isAdmin ? [{ label: 'Guardar como jugador', run: async (next: Player) => { await onSavePlayer(entry.key, next); close() } }] : []),
+              { label: isAdmin ? 'Solo este partido' : 'Guardar invitado', primary: true, run: (next: Player) => { onSaveGuest(entry.key, next); close() } },
+            ]}
+          />
+        ) : editing ? (
+          <PlayerForm
+            player={player}
+            onCancel={() => setEditing(false)}
+            note="Los cambios se guardan en la base de datos para todos los partidos."
+            actions={[{ label: 'Guardar cambios', primary: true, run: async (next: Player) => { await onSavePlayer(entry.key, next); setEditing(false) } }]}
+          />
         ) : (
-          <ReadOnlyProfile player={player} />
+          <>
+            <ReadOnlyProfile player={player} />
+            {isAdmin && (
+              <div className="flex justify-end border-t border-line pt-4">
+                <Button onClick={() => setEditing(true)}><Pencil aria-hidden="true" /> Editar perfil</Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </dialog>
