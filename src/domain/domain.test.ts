@@ -172,8 +172,11 @@ describe('generateTeams', () => {
     expect(teams.white).toHaveLength(6)
   })
   it('regenerate returns a different balanced split', () => {
-    const first = generateTeams(twelve, 'balanced', null, seeded()).teams
-    const second = generateTeams(twelve, 'balanced', first, seeded(5))
+    // Lineup from December 9, which has several near-optimal balanced splits.
+    const dec9 = ['konrad', 'juan', 'emanuele', 'hector', 'jose', 'kiran', 'damian', 'john', 'pancho', 'jesus', 'antonio', 'jm']
+      .map((name) => db.find((p) => p.id === `p-${name}`)!)
+    const first = generateTeams(dec9, 'balanced', null, seeded()).teams
+    const second = generateTeams(dec9, 'balanced', first, seeded(5))
     expect(second.unchanged).toBe(false)
     expect(splitKey(second.teams)).not.toBe(splitKey(first))
   })

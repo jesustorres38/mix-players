@@ -11,7 +11,7 @@ import { PlayerReviewList } from './components/PlayerReviewList'
 import { TeamsSection } from './components/TeamsSection'
 import { AuthButton } from './components/AuthButton'
 import { MatchHistory } from './components/MatchHistory'
-import { fetchMatches, fetchPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
+import { fetchMatches, fetchPlayers, localPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
 import { supabase } from './lib/supabase'
 import { useAdmin } from './lib/useAdmin'
 import { initialState, matchReducer } from './state/matchReducer'
@@ -25,11 +25,17 @@ export default function App() {
   const [focusToken, setFocusToken] = useState(0)
   const [players, setPlayers] = useState<Player[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [playersWarning, setPlayersWarning] = useState<string | null>(null)
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const admin = useAdmin()
 
   useEffect(() => {
-    fetchPlayers().then(setPlayers, (err: Error) => setLoadError(`No se pudieron cargar los jugadores: ${err.message}`))
+    fetchPlayers().then(setPlayers, (err: Error) => {
+      setPlayers(localPlayers)
+      setPlayersWarning(
+        `No se pudieron cargar los jugadores de la base de datos (${err.message}). Se usa la lista local, que puede estar desactualizada.`,
+      )
+    })
   }, [])
 
   const loadMatches = useCallback(() => {
@@ -115,6 +121,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 sm:px-5 sm:py-8">
+        {playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{playersWarning}</p>}
         {loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{loadError}</p>}
         <section aria-labelledby="titulo-mensaje" className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-6">
           <MessageInput

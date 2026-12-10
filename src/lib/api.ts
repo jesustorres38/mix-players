@@ -30,8 +30,11 @@ function client() {
   return supabase
 }
 
+/** Local copy of the roster, used when Supabase is not configured or unreachable. */
+export const localPlayers = fallbackPlayers as Player[]
+
 export async function fetchPlayers(): Promise<Player[]> {
-  if (!supabase) return fallbackPlayers as Player[]
+  if (!supabase) return localPlayers
   const { data, error } = await supabase.from('players').select(PLAYER_COLUMNS).order('name')
   fail(error)
   return data as Player[]
