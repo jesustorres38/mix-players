@@ -15,10 +15,12 @@ const POSITIONS: Array<[Position, string]> = [
 const positionLabel = (position: Position | null) =>
   POSITIONS.find(([value]) => value === position)?.[1] ?? 'Sin dato'
 
-const PHYSICAL = [
+const RATINGS = [
   ['speed', 'Velocidad'],
   ['strength', 'Fuerza'],
   ['endurance', 'Resistencia'],
+  ['shooting', 'Eficiencia de tiro'],
+  ['rebounding', 'Rebotes'],
 ] as const
 
 const NUMERIC = [
@@ -48,7 +50,7 @@ function ReadOnlyProfile({ player }: { player: Player }) {
         ))}
       </dl>
       <dl className="flex flex-col gap-3 border-t border-line pt-4">
-        {PHYSICAL.map(([key, label]) => {
+        {RATINGS.map(([key, label]) => {
           const value = player[key]
           return (
             <div key={key}>
@@ -157,9 +159,9 @@ function PlayerForm({ player, note, actions, onCancel }: { player: Player; note:
         </div>
       </div>
       <fieldset className="border-t border-line pt-4">
-        <legend className="float-left mb-2 w-full text-sm font-semibold">Atributos físicos (1 a 10)</legend>
-        <div className="clear-both grid grid-cols-3 gap-3">
-        {PHYSICAL.map(([key, label]) => (
+        <legend className="float-left mb-2 w-full text-sm font-semibold">Atributos (1 a 10)</legend>
+        <div className="clear-both grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {RATINGS.map(([key, label]) => (
           <div key={key}>
             <label htmlFor={`guest-${key}`} className="mb-1 block text-sm">{label}</label>
             <select id={`guest-${key}`} value={draft[key] ?? ''} onChange={(e) => set({ [key]: toNumber(e.target.value) })} className={inputClass}>

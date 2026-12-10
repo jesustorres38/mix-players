@@ -2,7 +2,7 @@ import fallbackPlayers from '../data/players.json'
 import type { ModeId, Player, Teams } from '../domain/types'
 import { supabase } from './supabase'
 
-const PLAYER_COLUMNS = 'id, name, height, weight, position, nationality, speed, strength, endurance'
+const PLAYER_COLUMNS = 'id, name, height, weight, position, nationality, speed, strength, endurance, shooting, rebounding'
 
 export interface MatchLineupEntry {
   id: number

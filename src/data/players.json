@@ -8,7 +8,9 @@
     "nationality": "Spain",
     "speed": 7,
     "strength": 8,
-    "endurance": 6
+    "endurance": 6,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-emanuele",
@@ -19,7 +21,9 @@
     "nationality": "Italy",
     "speed": 8,
     "strength": 6,
-    "endurance": 8
+    "endurance": 8,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-nestor",
@@ -30,7 +34,9 @@
     "nationality": "Spain",
     "speed": 6,
     "strength": 8,
-    "endurance": 7
+    "endurance": 7,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-pancho",
@@ -41,7 +47,9 @@
     "nationality": "Argentina",
     "speed": 7,
     "strength": 7,
-    "endurance": 7
+    "endurance": 7,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-damian",
@@ -52,7 +60,9 @@
     "nationality": "Argentina",
     "speed": 8,
     "strength": 7,
-    "endurance": 8
+    "endurance": 8,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-matias",
@@ -63,7 +73,9 @@
     "nationality": "Uruguay",
     "speed": 9,
     "strength": 6,
-    "endurance": 9
+    "endurance": 9,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-franck",
@@ -74,7 +86,9 @@
     "nationality": "France",
     "speed": 5,
     "strength": 9,
-    "endurance": 6
+    "endurance": 6,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-juan",
@@ -85,7 +99,9 @@
     "nationality": "Colombia",
     "speed": 8,
     "strength": 7,
-    "endurance": 8
+    "endurance": 8,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-kiran",
@@ -96,7 +112,9 @@
     "nationality": "India",
     "speed": 9,
     "strength": 5,
-    "endurance": 8
+    "endurance": 8,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-konrad",
@@ -107,7 +125,9 @@
     "nationality": "Germany",
     "speed": 6,
     "strength": 9,
-    "endurance": 7
+    "endurance": 7,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-john",
@@ -118,7 +138,9 @@
     "nationality": "United Kingdom",
     "speed": 6,
     "strength": 8,
-    "endurance": 6
+    "endurance": 6,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-antonio",
@@ -129,7 +151,9 @@
     "nationality": "Spain",
     "speed": 7,
     "strength": 7,
-    "endurance": 7
+    "endurance": 7,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-armin",
@@ -140,7 +164,9 @@
     "nationality": "Germany",
     "speed": 7,
     "strength": 8,
-    "endurance": 7
+    "endurance": 7,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-jesus",
@@ -151,7 +177,9 @@
     "nationality": null,
     "speed": null,
     "strength": null,
-    "endurance": null
+    "endurance": null,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-hector",
@@ -162,7 +190,9 @@
     "nationality": null,
     "speed": null,
     "strength": null,
-    "endurance": null
+    "endurance": null,
+    "shooting": null,
+    "rebounding": null
   },
   {
     "id": "p-jm",
@@ -173,6 +203,8 @@
     "nationality": null,
     "speed": null,
     "strength": null,
-    "endurance": null
+    "endurance": null,
+    "shooting": null,
+    "rebounding": null
   }
 ]

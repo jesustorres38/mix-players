@@ -29,7 +29,7 @@ type Rng = () => number
 type Objective = (inBlack: boolean[]) => number
 interface Candidate { inBlack: boolean[]; cost: number }
 
-const ATTRIBUTES = ['height', 'weight', 'speed', 'strength', 'endurance'] as const
+const ATTRIBUTES = ['height', 'weight', 'speed', 'strength', 'endurance', 'shooting', 'rebounding'] as const
 const POSITION_GROUP: Record<Position, number> = {
   'Point Guard': 0,
   'Shooting Guard': 0,
@@ -64,20 +64,20 @@ function balanceObjective(players: Player[]): Objective {
   const vectors = toVectors(players)
   const groups = players.map((player) => (player.position ? POSITION_GROUP[player.position] : -1))
   return (inBlack) => {
-    const black = [0, 0, 0, 0, 0]
-    const white = [0, 0, 0, 0, 0]
+    const black = new Array<number>(ATTRIBUTES.length).fill(0)
+    const white = new Array<number>(ATTRIBUTES.length).fill(0)
     const positions = [0, 0, 0]
     let blackSize = 0
     for (let i = 0; i < vectors.length; i++) {
       const side = inBlack[i] ? black : white
       if (inBlack[i]) blackSize++
       if (groups[i] >= 0) positions[groups[i]] += inBlack[i] ? 1 : -1
-      for (let a = 0; a < 5; a++) side[a] += vectors[i][a]
+      for (let a = 0; a < ATTRIBUTES.length; a++) side[a] += vectors[i][a]
     }
     // Compare per-player averages so that an odd group is not penalized for its extra player.
     const whiteSize = vectors.length - blackSize
     let cost = 0
-    for (let a = 0; a < 5; a++) cost += Math.abs(black[a] / blackSize - white[a] / whiteSize)
+    for (let a = 0; a < ATTRIBUTES.length; a++) cost += Math.abs(black[a] / blackSize - white[a] / whiteSize)
     return cost + POSITION_WEIGHT * (Math.abs(positions[0]) + Math.abs(positions[1]) + Math.abs(positions[2]))
   }
 }

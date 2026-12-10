@@ -15,6 +15,8 @@ export interface Player {
   speed: number | null
   strength: number | null
   endurance: number | null
+  shooting: number | null
+  rebounding: number | null
 }
 
 export type Section = 'main' | 'bench'
