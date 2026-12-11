@@ -38,7 +38,7 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
   const team = (side: 'black' | 'white') => match.lineup.filter((entry) => entry.team === side).map((entry) => entry.name).join(', ')
   const mvpName = match.lineup.find((entry) => entry.id === match.mvpId)?.name
   const hasScore = match.blackScore !== null && match.whiteScore !== null
-  const mode = MODES.find((item) => item.id === match.mode)?.title ?? match.mode
+  const mode = MODES.find((item) => item.id === match.mode)?.title ?? (match.mode === 'manual' ? 'Equipos manuales' : match.mode)
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">

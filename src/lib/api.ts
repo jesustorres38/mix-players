@@ -14,7 +14,8 @@ export interface MatchLineupEntry {
 export interface MatchRecord {
   id: string
   playedOn: string
-  mode: ModeId
+  /** 'manual': teams picked by hand, imported from the WhatsApp chat. */
+  mode: ModeId | 'manual'
   blackScore: number | null
   whiteScore: number | null
   mvpId: number | null
@@ -77,7 +78,7 @@ export async function fetchMatches(limit = 20): Promise<MatchRecord[]> {
   return data.map((row) => ({
     id: row.id,
     playedOn: row.played_on,
-    mode: row.mode as ModeId,
+    mode: row.mode as MatchRecord['mode'],
     blackScore: row.black_score,
     whiteScore: row.white_score,
     mvpId: row.mvp_id,
