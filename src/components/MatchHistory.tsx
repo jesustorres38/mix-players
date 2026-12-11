@@ -1,14 +1,17 @@
-import { Trophy, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Trophy, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { MODES } from '../domain/generateTeams'
 import { deleteMatch, updateResult, type MatchRecord } from '../lib/api'
 import { Button } from './ui/Button'
+import { Select } from './ui/Select'
 
 interface MatchHistoryProps {
   matches: MatchRecord[]
   isAdmin: boolean
   onChanged: () => void
 }
+
+const PAGE_SIZE = 5
 
 const formatDate = (value: string) =>
   new Date(`${value}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
@@ -38,7 +41,7 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
   const team = (side: 'black' | 'white') => match.lineup.filter((entry) => entry.team === side).map((entry) => entry.name).join(', ')
   const mvpName = match.lineup.find((entry) => entry.id === match.mvpId)?.name
   const hasScore = match.blackScore !== null && match.whiteScore !== null
-  const mode = MODES.find((item) => item.id === match.mode)?.title ?? (match.mode === 'manual' ? 'Equipos manuales' : match.mode)
+  const mode = MODES.find((item) => item.id === match.mode)?.title ?? match.mode
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
@@ -77,7 +80,7 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
           </label>
           <label className="text-sm">
             <span className="mb-1 block font-semibold">MVP</span>
-            <select value={mvp} onChange={(e) => setMvp(e.target.value)} className="min-h-11 rounded-lg border border-control bg-surface px-3 py-2">
+            <Select value={mvp} onChange={(e) => setMvp(e.target.value)}>
               <option value="">Sin MVP</option>
               {(['black', 'white'] as const).map((side) => (
                 <optgroup key={side} label={side === 'black' ? 'Team Negro' : 'Team Blanco'}>
@@ -86,7 +89,7 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </Select>
           </label>
           <Button type="submit" disabled={busy}>Guardar resultado</Button>
           <Button
@@ -105,6 +108,12 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
 }
 
 export function MatchHistory({ matches, isAdmin, onChanged }: MatchHistoryProps) {
+  const [page, setPage] = useState(0)
+  const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
+  // Deleting the last match of the last page would leave it empty: stay in range.
+  const current = Math.min(page, pages - 1)
+  const visible = matches.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
+
   return (
     <div className="flex flex-col gap-4">
       <h2 id="titulo-historial" className="font-display text-2xl leading-[30px] font-bold tracking-tight">Historial de partidos</h2>
@@ -112,8 +121,19 @@ export function MatchHistory({ matches, isAdmin, onChanged }: MatchHistoryProps)
         <p className="text-muted">Todavía no hay partidos guardados.</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {matches.map((match) => <MatchItem key={`${match.id}-${match.blackScore}-${match.whiteScore}-${match.mvpId}`} match={match} isAdmin={isAdmin} onChanged={onChanged} />)}
+          {visible.map((match) => <MatchItem key={`${match.id}-${match.blackScore}-${match.whiteScore}-${match.mvpId}`} match={match} isAdmin={isAdmin} onChanged={onChanged} />)}
         </ul>
+      )}
+      {pages > 1 && (
+        <nav aria-label="Páginas del historial" className="flex items-center justify-between gap-2">
+          <Button onClick={() => setPage(current - 1)} disabled={current === 0}>
+            <ChevronLeft aria-hidden="true" /> Más recientes
+          </Button>
+          <p className="text-sm text-muted" aria-live="polite">Página {current + 1} de {pages}</p>
+          <Button onClick={() => setPage(current + 1)} disabled={current === pages - 1}>
+            Anteriores <ChevronRight aria-hidden="true" />
+          </Button>
+        </nav>
       )}
     </div>
   )

@@ -34,6 +34,8 @@ export type MatchAction =
   | { type: 'addGuest'; key: string }
   | { type: 'updateGuest'; key: string; player: Player }
   | { type: 'savePlayer'; key: string; player: Player }
+  /** A registered player was edited elsewhere: refresh every entry that uses it. */
+  | { type: 'refreshPlayer'; player: Player }
   | { type: 'setTeams'; teams: Teams; mode: ModeId; reinforcements: number }
   | { type: 'move'; id: string }
 
@@ -104,6 +106,11 @@ export function matchReducer(state: MatchState, action: MatchAction): MatchState
         teams: state.teams && { black: swap(state.teams.black), white: swap(state.teams.white) },
       }
     }
+    case 'refreshPlayer':
+      return {
+        ...state,
+        roster: state.roster.map((entry) => (entry.player?.id === action.player.id ? { ...entry, player: action.player } : entry)),
+      }
     case 'setTeams':
       return {
         ...state,

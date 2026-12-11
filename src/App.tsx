@@ -11,7 +11,10 @@ import { PlayerReviewList } from './components/PlayerReviewList'
 import { TeamsSection } from './components/TeamsSection'
 import { AuthButton } from './components/AuthButton'
 import { MatchHistory } from './components/MatchHistory'
+import { PlayersPage } from './components/PlayersPage'
+import { NavLink } from './components/ui/NavLink'
 import { fetchMatches, fetchPlayers, localPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
+import { usePath } from './lib/router'
 import { supabase } from './lib/supabase'
 import { useAdmin } from './lib/useAdmin'
 import { initialState, matchReducer } from './state/matchReducer'
@@ -24,10 +27,14 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null)
   const [focusToken, setFocusToken] = useState(0)
   const [players, setPlayers] = useState<Player[]>([])
+  const [playersLoaded, setPlayersLoaded] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [playersWarning, setPlayersWarning] = useState<string | null>(null)
   const [matches, setMatches] = useState<MatchRecord[]>([])
   const admin = useAdmin()
+  const path = usePath()
+  // The match history lives in Supabase: without it there is no /partidos page.
+  const page = path === '/jugadores' ? 'players' : path === '/partidos' && supabase ? 'matches' : 'home'
 
   useEffect(() => {
     fetchPlayers().then(setPlayers, (err: Error) => {
@@ -35,7 +42,7 @@ export default function App() {
       setPlayersWarning(
         `No se pudieron cargar los jugadores de la base de datos (${err.message}). Se usa la lista local, que puede estar desactualizada.`,
       )
-    })
+    }).finally(() => setPlayersLoaded(true))
   }, [])
 
   const loadMatches = useCallback(() => {
@@ -48,6 +55,13 @@ export default function App() {
     const saved = await savePlayer(player, isNew)
     setPlayers((current) => (isNew ? [...current, saved] : current.map((item) => (item.id === saved.id ? saved : item))))
     dispatch({ type: 'savePlayer', key, player: saved })
+  }
+
+  /** Edits a registered player from the players page. */
+  const handleUpdatePlayer = async (player: Player) => {
+    const saved = await savePlayer(player, false)
+    setPlayers((current) => current.map((item) => (item.id === saved.id ? saved : item)))
+    dispatch({ type: 'refreshPlayer', player: saved })
   }
 
   const handleSaveMatch = async () => {
@@ -102,8 +116,8 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#mensaje" className="sr-only rounded-lg bg-charcoal px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">
-        Saltar al mensaje
+      <a href="#contenido" className="sr-only rounded-lg bg-charcoal px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">
+        Saltar al contenido
       </a>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-5">
@@ -118,11 +132,24 @@ export default function App() {
           </div>
           <AuthButton {...admin} />
         </div>
+        <nav aria-label="Principal" className="mx-auto flex max-w-5xl gap-1 px-4 pb-2 sm:px-5">
+          <NavLink to="/" current={page === 'home'}>Equipos</NavLink>
+          <NavLink to="/jugadores" current={page === 'players'}>Jugadores</NavLink>
+          {supabase && <NavLink to="/partidos" current={page === 'matches'}>Partidos</NavLink>}
+        </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 sm:px-5 sm:py-8">
+      <main id="contenido" tabIndex={-1} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 outline-none sm:px-5 sm:py-8">
         {playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{playersWarning}</p>}
         {loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{loadError}</p>}
+        {page === 'players' ? (
+          <PlayersPage players={players} loaded={playersLoaded} isAdmin={admin.isAdmin} onSavePlayer={handleUpdatePlayer} />
+        ) : page === 'matches' ? (
+          <section aria-labelledby="titulo-historial">
+            <MatchHistory matches={matches} isAdmin={admin.isAdmin} onChanged={loadMatches} />
+          </section>
+        ) : (
+        <>
         <section aria-labelledby="titulo-mensaje" className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-6">
           <MessageInput
             value={state.message}
@@ -170,22 +197,19 @@ export default function App() {
             />
           </section>
         )}
-
-        {supabase && (
-          <section aria-labelledby="titulo-historial">
-            <MatchHistory matches={matches} isAdmin={admin.isAdmin} onChanged={loadMatches} />
-          </section>
+        </>
         )}
       </main>
 
-      {profile && (
+      {page === 'home' && profile?.player && (
         <PlayerProfileDialog
           key={profile.key}
-          entry={profile}
+          player={profile.player}
+          guest={profile.status === 'guest'}
           onClose={() => setProfileKey(null)}
           isAdmin={admin.isAdmin}
-          onSaveGuest={(key, player) => dispatch({ type: 'updateGuest', key, player })}
-          onSavePlayer={handleSavePlayer}
+          onSaveGuest={(player) => dispatch({ type: 'updateGuest', key: profile.key, player })}
+          onSavePlayer={(player) => handleSavePlayer(profile.key, player)}
         />
       )}
     </div>

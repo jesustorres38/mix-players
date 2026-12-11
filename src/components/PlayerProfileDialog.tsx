@@ -1,9 +1,10 @@
 import { Pencil, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { COUNTRIES, getCountry } from '../domain/regions'
-import type { Player, Position, RosterEntry } from '../domain/types'
+import type { Player, Position } from '../domain/types'
 import { Button } from './ui/Button'
 import { Flag } from './ui/Flag'
+import { Select } from './ui/Select'
 
 const POSITIONS: Array<[Position, string]> = [
   ['Point Guard', 'Base'],
@@ -12,7 +13,7 @@ const POSITIONS: Array<[Position, string]> = [
   ['Power Forward', 'Ala-pívot'],
   ['Center', 'Pívot'],
 ]
-const positionLabel = (position: Position | null) =>
+export const positionLabel = (position: Position | null) =>
   POSITIONS.find(([value]) => value === position)?.[1] ?? 'Sin dato'
 
 const RATINGS = [
@@ -29,6 +30,7 @@ const NUMERIC = [
 ] as const
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base'
+const selectClass = 'min-h-11 text-base'
 
 const show = (value: number | null, unit = '') => (value === null ? 'Sin dato' : `${value}${unit}`)
 
@@ -125,10 +127,10 @@ function PlayerForm({ player, note, actions, onCancel }: { player: Player; note:
         </div>
         <div>
           <label htmlFor="guest-nationality" className="mb-1 block text-sm font-semibold">Nacionalidad</label>
-          <select id="guest-nationality" value={draft.nationality ?? ''} onChange={(e) => set({ nationality: e.target.value || null })} className={inputClass}>
+          <Select id="guest-nationality" value={draft.nationality ?? ''} onChange={(e) => set({ nationality: e.target.value || null })} selectClassName={selectClass}>
             <option value="">Sin dato</option>
             {COUNTRIES.map((country) => <option key={country.value} value={country.value}>{country.label}</option>)}
-          </select>
+          </Select>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -152,10 +154,10 @@ function PlayerForm({ player, note, actions, onCancel }: { player: Player; note:
         ))}
         <div className="col-span-2 sm:col-span-1">
           <label htmlFor="guest-position" className="mb-1 block text-sm font-semibold">Posición</label>
-          <select id="guest-position" value={draft.position ?? ''} onChange={(e) => set({ position: (e.target.value || null) as Position | null })} className={inputClass}>
+          <Select id="guest-position" value={draft.position ?? ''} onChange={(e) => set({ position: (e.target.value || null) as Position | null })} selectClassName={selectClass}>
             <option value="">Sin dato</option>
             {POSITIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          </Select>
         </div>
       </div>
       <fieldset className="border-t border-line pt-4">
@@ -164,10 +166,10 @@ function PlayerForm({ player, note, actions, onCancel }: { player: Player; note:
         {RATINGS.map(([key, label]) => (
           <div key={key}>
             <label htmlFor={`guest-${key}`} className="mb-1 block text-sm">{label}</label>
-            <select id={`guest-${key}`} value={draft[key] ?? ''} onChange={(e) => set({ [key]: toNumber(e.target.value) })} className={inputClass}>
+            <Select id={`guest-${key}`} value={draft[key] ?? ''} onChange={(e) => set({ [key]: toNumber(e.target.value) })} selectClassName={selectClass}>
               <option value="">Sin dato</option>
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
+            </Select>
           </div>
         ))}
         </div>
@@ -186,18 +188,18 @@ function PlayerForm({ player, note, actions, onCancel }: { player: Player; note:
 }
 
 interface PlayerProfileDialogProps {
-  entry: RosterEntry
+  player: Player
+  /** Guests only exist in the current match and can be saved as players. */
+  guest?: boolean
   onClose: () => void
   isAdmin: boolean
-  onSaveGuest: (key: string, player: Player) => void
+  onSaveGuest?: (player: Player) => void
   /** Persists the player in the database (creates it when it is a guest). */
-  onSavePlayer: (key: string, player: Player) => Promise<void>
+  onSavePlayer: (player: Player) => Promise<void>
 }
 
-export function PlayerProfileDialog({ entry, isAdmin, onClose, onSaveGuest, onSavePlayer }: PlayerProfileDialogProps) {
+export function PlayerProfileDialog({ player, guest = false, isAdmin, onClose, onSaveGuest, onSavePlayer }: PlayerProfileDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
-  const player = entry.player!
-  const guest = entry.status === 'guest'
   const [editing, setEditing] = useState(false)
 
   useEffect(() => {
@@ -236,8 +238,8 @@ export function PlayerProfileDialog({ entry, isAdmin, onClose, onSaveGuest, onSa
               ? 'Puedes usar estos datos solo en este partido o guardarlo como jugador registrado. Todos son opcionales, salvo el nombre.'
               : 'Estos datos solo se usan en este partido. Todos son opcionales, salvo el nombre.'}
             actions={[
-              ...(isAdmin ? [{ label: 'Guardar como jugador', run: async (next: Player) => { await onSavePlayer(entry.key, next); close() } }] : []),
-              { label: isAdmin ? 'Solo este partido' : 'Guardar invitado', primary: true, run: (next: Player) => { onSaveGuest(entry.key, next); close() } },
+              ...(isAdmin ? [{ label: 'Guardar como jugador', run: async (next: Player) => { await onSavePlayer(next); close() } }] : []),
+              { label: isAdmin ? 'Solo este partido' : 'Guardar invitado', primary: true, run: (next: Player) => { onSaveGuest?.(next); close() } },
             ]}
           />
         ) : editing ? (
@@ -245,7 +247,7 @@ export function PlayerProfileDialog({ entry, isAdmin, onClose, onSaveGuest, onSa
             player={player}
             onCancel={() => setEditing(false)}
             note="Los cambios se guardan en la base de datos para todos los partidos."
-            actions={[{ label: 'Guardar cambios', primary: true, run: async (next: Player) => { await onSavePlayer(entry.key, next); setEditing(false) } }]}
+            actions={[{ label: 'Guardar cambios', primary: true, run: async (next: Player) => { await onSavePlayer(next); setEditing(false) } }]}
           />
         ) : (
           <>

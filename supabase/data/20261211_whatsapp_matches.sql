@@ -5,7 +5,7 @@
 -- - Los jugadores se enlazan por nombre. Si no están registrados (Marian,
 --   Riccardo, Mattia, Antonio López) se guardan solo con el nombre, como invitados.
 -- - Si ya hay un partido en esa fecha, se omite: el script se puede repetir sin duplicar.
--- - mode = 'manual': los equipos no se generaron con la app.
+-- - mode = 'balanced': los equipos hechos a mano casi siempre buscan el equilibrio.
 -- - No hay marcadores en el chat. El 18/11 hubo dos MVPs (Jesus y Franck) y la app
 --   solo admite uno, así que queda anotado en notes para elegirlo desde el historial.
 
@@ -45,7 +45,7 @@ begin
     end if;
 
     insert into public.matches (played_on, mode, notes)
-    values (m.played_on, 'manual', m.notes)
+    values (m.played_on, 'balanced', m.notes)
     returning id into new_id;
 
     insert into public.match_players (match_id, player_id, name, team)

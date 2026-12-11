@@ -14,8 +14,7 @@ export interface MatchLineupEntry {
 export interface MatchRecord {
   id: string
   playedOn: string
-  /** 'manual': teams picked by hand, imported from the WhatsApp chat. */
-  mode: ModeId | 'manual'
+  mode: ModeId
   blackScore: number | null
   whiteScore: number | null
   mvpId: number | null
@@ -66,19 +65,18 @@ export async function saveMatch(mode: ModeId, teams: Teams, players: Map<string,
   return data as string
 }
 
-export async function fetchMatches(limit = 20): Promise<MatchRecord[]> {
+export async function fetchMatches(): Promise<MatchRecord[]> {
   if (!supabase) return []
   const { data, error } = await supabase
     .from('matches')
     .select('id, played_on, mode, black_score, white_score, mvp_id, match_players!match_players_match_id_fkey (id, player_id, name, team)')
     .order('played_on', { ascending: false })
     .order('created_at', { ascending: false })
-    .limit(limit)
   fail(error)
   return data.map((row) => ({
     id: row.id,
     playedOn: row.played_on,
-    mode: row.mode as MatchRecord['mode'],
+    mode: row.mode as ModeId,
     blackScore: row.black_score,
     whiteScore: row.white_score,
     mvpId: row.mvp_id,
