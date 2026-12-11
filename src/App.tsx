@@ -9,10 +9,9 @@ import { ModeSelector } from './components/ModeSelector'
 import { PlayerProfileDialog } from './components/PlayerProfileDialog'
 import { PlayerReviewList } from './components/PlayerReviewList'
 import { TeamsSection } from './components/TeamsSection'
-import { AuthButton } from './components/AuthButton'
+import { AppHeader } from './components/AppHeader'
 import { MatchHistory } from './components/MatchHistory'
 import { PlayersPage } from './components/PlayersPage'
-import { NavLink } from './components/ui/NavLink'
 import { fetchMatches, fetchPlayers, localPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
 import { usePath } from './lib/router'
 import { supabase } from './lib/supabase'
@@ -119,25 +118,7 @@ export default function App() {
       <a href="#contenido" className="sr-only rounded-lg bg-charcoal px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">
         Saltar al contenido
       </a>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-charcoal text-[#ff8a50]">
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <circle cx="12" cy="12" r="9.5" />
-                <path d="M2.500 12h19M12 2.500v19M5.300 5.300c3.300 3.600 3.300 9.800 0 13.400M18.700 5.300c-3.300 3.600-3.300 9.800 0 13.400" />
-              </svg>
-            </span>
-            <h1 className="truncate font-display text-lg font-bold sm:text-xl">Basket Miércoles 20h</h1>
-          </div>
-          <AuthButton {...admin} />
-        </div>
-        <nav aria-label="Principal" className="mx-auto flex max-w-5xl gap-1 px-4 pb-2 sm:px-5">
-          <NavLink to="/" current={page === 'home'}>Equipos</NavLink>
-          <NavLink to="/jugadores" current={page === 'players'}>Jugadores</NavLink>
-          {supabase && <NavLink to="/partidos" current={page === 'matches'}>Partidos</NavLink>}
-        </nav>
-      </header>
+      <AppHeader page={page} showMatches={!!supabase} admin={admin} />
 
       <main id="contenido" tabIndex={-1} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 outline-none sm:px-5 sm:py-8">
         {playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{playersWarning}</p>}
