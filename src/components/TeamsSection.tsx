@@ -5,6 +5,7 @@ import { MODES } from '../domain/generateTeams'
 import type { ModeId, Player, RosterEntry, Teams } from '../domain/types'
 import { Button } from './ui/Button'
 import { TeamCard } from './TeamCard'
+import { copyText } from '../lib/clipboard'
 
 interface TeamsSectionProps {
   teams: Teams
@@ -18,23 +19,6 @@ interface TeamsSectionProps {
   onMove: (id: string) => void
   /** Only passed for admins: stores the match in the history. */
   onSave?: () => Promise<void>
-}
-
-async function copyText(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    const area = document.createElement('textarea')
-    area.value = text
-    area.style.position = 'fixed'
-    area.style.opacity = '0'
-    document.body.appendChild(area)
-    area.select()
-    const copied = document.execCommand('copy')
-    area.remove()
-    return copied
-  }
 }
 
 export function TeamsSection({

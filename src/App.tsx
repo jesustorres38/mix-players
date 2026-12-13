@@ -9,7 +9,9 @@ import { ModeSelector } from './components/ModeSelector'
 import { PlayerProfileDialog } from './components/PlayerProfileDialog'
 import { PlayerReviewList } from './components/PlayerReviewList'
 import { TeamsSection } from './components/TeamsSection'
-import { AppHeader } from './components/AppHeader'
+import { AppHeader, type Page } from './components/AppHeader'
+import { RatingFormPage } from './components/RatingFormPage'
+import { RatingRoundsPage } from './components/RatingRoundsPage'
 import { MatchHistory } from './components/MatchHistory'
 import { PlayersPage } from './components/PlayersPage'
 import { fetchMatches, fetchPlayers, localPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
@@ -33,7 +35,13 @@ export default function App() {
   const admin = useAdmin()
   const path = usePath()
   // The match history lives in Supabase: without it there is no /partidos page.
-  const page = path === '/jugadores' ? 'players' : path === '/partidos' && supabase ? 'matches' : 'home'
+  const rateToken = path.startsWith('/puntuar/') ? decodeURIComponent(path.slice('/puntuar/'.length)) : null
+  const page: Page = rateToken
+    ? 'rate'
+    : path === '/jugadores' ? 'players'
+    : path === '/partidos' && supabase ? 'matches'
+    : path === '/valoraciones' && supabase ? 'ratings'
+    : 'home'
 
   useEffect(() => {
     fetchPlayers().then(setPlayers, (err: Error) => {
@@ -54,6 +62,12 @@ export default function App() {
     const saved = await savePlayer(player, isNew)
     setPlayers((current) => (isNew ? [...current, saved] : current.map((item) => (item.id === saved.id ? saved : item))))
     dispatch({ type: 'savePlayer', key, player: saved })
+  }
+
+  /** Adds a new registered player from the players page. */
+  const handleCreatePlayer = async (player: Player) => {
+    const saved = await savePlayer(player, true)
+    setPlayers((current) => [...current, saved])
   }
 
   /** Edits a registered player from the players page. */
@@ -121,10 +135,16 @@ export default function App() {
       <AppHeader page={page} showMatches={!!supabase} admin={admin} />
 
       <main id="contenido" tabIndex={-1} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 outline-none sm:px-5 sm:py-8">
-        {playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{playersWarning}</p>}
-        {loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{loadError}</p>}
-        {page === 'players' ? (
-          <PlayersPage players={players} loaded={playersLoaded} isAdmin={admin.isAdmin} onSavePlayer={handleUpdatePlayer} />
+        {page !== 'rate' && playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{playersWarning}</p>}
+        {page !== 'rate' && loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{loadError}</p>}
+        {page === 'rate' && rateToken ? (
+          <RatingFormPage token={rateToken} />
+        ) : page === 'ratings' ? (
+          admin.isAdmin
+            ? <RatingRoundsPage players={players} onApply={handleUpdatePlayer} />
+            : <p className="text-muted">Esta sección es solo para administradores.</p>
+        ) : page === 'players' ? (
+          <PlayersPage players={players} loaded={playersLoaded} isAdmin={admin.isAdmin} onSavePlayer={handleUpdatePlayer} onCreatePlayer={handleCreatePlayer} />
         ) : page === 'matches' ? (
           <section aria-labelledby="titulo-historial">
             <MatchHistory matches={matches} isAdmin={admin.isAdmin} onChanged={loadMatches} />

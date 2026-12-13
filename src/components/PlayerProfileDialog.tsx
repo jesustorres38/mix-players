@@ -6,7 +6,7 @@ import { Button } from './ui/Button'
 import { Flag } from './ui/Flag'
 import { Select } from './ui/Select'
 
-const POSITIONS: Array<[Position, string]> = [
+export const POSITIONS: Array<[Position, string]> = [
   ['Point Guard', 'Base'],
   ['Shooting Guard', 'Escolta'],
   ['Small Forward', 'Alero'],
@@ -16,7 +16,7 @@ const POSITIONS: Array<[Position, string]> = [
 export const positionLabel = (position: Position | null) =>
   POSITIONS.find(([value]) => value === position)?.[1] ?? 'Sin dato'
 
-const RATINGS = [
+export const RATINGS = [
   ['speed', 'Velocidad'],
   ['strength', 'Fuerza'],
   ['endurance', 'Resistencia'],
@@ -191,6 +191,8 @@ interface PlayerProfileDialogProps {
   player: Player
   /** Guests only exist in the current match and can be saved as players. */
   guest?: boolean
+  /** Empty form to add a new registered player (admins only). */
+  creating?: boolean
   onClose: () => void
   isAdmin: boolean
   onSaveGuest?: (player: Player) => void
@@ -198,7 +200,7 @@ interface PlayerProfileDialogProps {
   onSavePlayer: (player: Player) => Promise<void>
 }
 
-export function PlayerProfileDialog({ player, guest = false, isAdmin, onClose, onSaveGuest, onSavePlayer }: PlayerProfileDialogProps) {
+export function PlayerProfileDialog({ player, guest = false, creating = false, isAdmin, onClose, onSaveGuest, onSavePlayer }: PlayerProfileDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const [editing, setEditing] = useState(false)
 
@@ -222,15 +224,22 @@ export function PlayerProfileDialog({ player, guest = false, isAdmin, onClose, o
           <div className="flex min-w-0 items-center gap-3">
             <Flag nationality={player.nationality} />
             <div className="min-w-0">
-              <h2 id="titulo-perfil" className="truncate font-display text-xl font-bold">{player.name}</h2>
-              <p className="text-sm text-muted">{guest ? 'Invitado' : 'Jugador registrado'}</p>
+              <h2 id="titulo-perfil" className="truncate font-display text-xl font-bold">{creating ? 'Nuevo jugador' : player.name}</h2>
+              <p className="text-sm text-muted">{creating ? 'Se añadirá a la lista de jugadores' : guest ? 'Invitado' : 'Jugador registrado'}</p>
             </div>
           </div>
           <button type="button" onClick={close} aria-label="Cerrar perfil" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle">
             <X className="size-5" aria-hidden="true" />
           </button>
         </header>
-        {guest ? (
+        {creating ? (
+          <PlayerForm
+            player={player}
+            onCancel={close}
+            note="Se guarda en la base de datos y estará disponible en todos los partidos. Todos los datos son opcionales, salvo el nombre."
+            actions={[{ label: 'Añadir jugador', primary: true, run: async (next: Player) => { await onSavePlayer(next); close() } }]}
+          />
+        ) : guest ? (
           <PlayerForm
             player={player}
             onCancel={close}

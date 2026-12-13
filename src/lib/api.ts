@@ -1,4 +1,5 @@
 import fallbackPlayers from '../data/players.json'
+import type { Rating } from '../domain/ratingResults'
 import type { ModeId, Player, Teams } from '../domain/types'
 import { supabase } from './supabase'
 
@@ -105,5 +106,78 @@ export async function updateResult(id: string, { blackScore, whiteScore, mvpId }
 
 export async function deleteMatch(id: string) {
   const { error } = await client().from('matches').delete().eq('id', id)
+  fail(error)
+}
+
+// ---- Votación de fin de temporada ----
+
+export interface RatingForm {
+  roundName: string
+  closesAt: string
+  raterName: string
+  status: 'open' | 'submitted' | 'closed'
+  players: Array<Pick<Player, 'id' | 'name' | 'nationality'>>
+}
+
+export interface RatingRound {
+  id: string
+  name: string
+  closesAt: string
+}
+
+export interface RatingInvite {
+  token: string
+  playerId: string
+  submitted: boolean
+}
+
+/** Public: anyone with the token can read their form. */
+export async function fetchRatingForm(token: string): Promise<RatingForm> {
+  const { data, error } = await client().rpc('get_rating_form', { p_token: token })
+  fail(error)
+  return data as RatingForm
+}
+
+/** Public: stores the ballots of a token, only once. */
+export async function submitRatings(token: string, ratings: Rating[]) {
+  const payload = ratings.map(({ ratedPlayerId, ...values }) => ({ player_id: ratedPlayerId, ...values }))
+  const { error } = await client().rpc('submit_ratings', { p_token: token, p_ratings: payload })
+  fail(error)
+}
+
+export async function createRatingRound(name: string, closesAt: Date): Promise<string> {
+  const { data, error } = await client().rpc('create_rating_round', { p_name: name, p_closes_at: closesAt.toISOString() })
+  fail(error)
+  return data as string
+}
+
+export async function fetchRatingRounds(): Promise<RatingRound[]> {
+  const { data, error } = await client().from('rating_rounds').select('id, name, closes_at').order('created_at', { ascending: false })
+  fail(error)
+  return data.map((row) => ({ id: row.id, name: row.name, closesAt: row.closes_at }))
+}
+
+export async function fetchRatingInvites(roundId: string): Promise<RatingInvite[]> {
+  const { data, error } = await client().from('rating_invites').select('token, player_id, submitted').eq('round_id', roundId)
+  fail(error)
+  return data.map((row) => ({ token: row.token, playerId: row.player_id, submitted: row.submitted }))
+}
+
+export async function fetchRatings(roundId: string): Promise<Rating[]> {
+  const { data, error } = await client()
+    .from('ratings')
+    .select('rated_player_id, speed, strength, endurance, shooting, rebounding, position')
+    .eq('round_id', roundId)
+  fail(error)
+  return data.map(({ rated_player_id, ...values }) => ({ ratedPlayerId: rated_player_id, ...values }) as Rating)
+}
+
+export async function closeRatingRound(id: string) {
+  const { error } = await client().from('rating_rounds').update({ closes_at: new Date().toISOString() }).eq('id', id)
+  fail(error)
+}
+
+export async function deleteRatingRound(id: string) {
+  const { error } = await client().from('rating_rounds').delete().eq('id', id)
   fail(error)
 }

@@ -4,7 +4,7 @@ import type { AdminState } from '../lib/useAdmin'
 import { AuthButton } from './AuthButton'
 import { NavLink } from './ui/NavLink'
 
-export type Page = 'home' | 'players' | 'matches'
+export type Page = 'home' | 'players' | 'matches' | 'ratings' | 'rate'
 
 interface AppHeaderProps {
   page: Page
@@ -22,8 +22,12 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
       <NavLink to="/" current={page === 'home'} onNavigate={onNavigate} className={className}>Equipos</NavLink>
       <NavLink to="/jugadores" current={page === 'players'} onNavigate={onNavigate} className={className}>Jugadores</NavLink>
       {showMatches && <NavLink to="/partidos" current={page === 'matches'} onNavigate={onNavigate} className={className}>Partidos</NavLink>}
+      {admin.isAdmin && <NavLink to="/valoraciones" current={page === 'ratings'} onNavigate={onNavigate} className={className}>Valoraciones</NavLink>}
     </>
   )
+
+  // Someone voting from a private link only sees the form, not the rest of the app.
+  const showNav = page !== 'rate'
 
   return (
     <header className="border-b border-line bg-surface">
@@ -35,6 +39,7 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
         </div>
 
         {/* Desktop: tabs and login on the right, on the same line as the title. */}
+        {showNav && <>
         <div className="hidden items-center gap-3 md:flex">
           <nav aria-label="Principal" className="flex gap-1">{links()}</nav>
           <AuthButton {...admin} />
@@ -50,6 +55,7 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
         >
           <Menu className="size-6" aria-hidden="true" />
         </button>
+        </>}
       </div>
 
       <dialog
