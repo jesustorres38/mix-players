@@ -19,6 +19,7 @@ const formatDate = (value: string) =>
 const toScore = (value: string) => (value === '' ? null : Math.max(0, Math.floor(Number(value))))
 
 function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin: boolean; onChanged: () => void }) {
+  const [playedOn, setPlayedOn] = useState(match.playedOn)
   const [black, setBlack] = useState(match.blackScore?.toString() ?? '')
   const [white, setWhite] = useState(match.whiteScore?.toString() ?? '')
   const [mvp, setMvp] = useState(match.mvpId?.toString() ?? '')
@@ -68,8 +69,12 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
       {isAdmin && (
         <form
           className="flex flex-wrap items-end gap-2 border-t border-line pt-3"
-          onSubmit={(event) => { event.preventDefault(); run(() => updateResult(match.id, { blackScore: toScore(black), whiteScore: toScore(white), mvpId: mvp ? Number(mvp) : null })) }}
+          onSubmit={(event) => { event.preventDefault(); run(() => updateResult(match.id, { playedOn, blackScore: toScore(black), whiteScore: toScore(white), mvpId: mvp ? Number(mvp) : null })) }}
         >
+          <label className="text-sm">
+            <span className="mb-1 block font-semibold">Fecha</span>
+            <input type="date" required value={playedOn} onChange={(e) => setPlayedOn(e.target.value)} className="min-h-11 rounded-lg border border-control bg-surface px-3 py-2" />
+          </label>
           <label className="text-sm">
             <span className="mb-1 block font-semibold">Negro</span>
             <input type="number" min={0} inputMode="numeric" value={black} onChange={(e) => setBlack(e.target.value)} className="min-h-11 w-20 rounded-lg border border-control bg-surface px-3 py-2" />
@@ -91,7 +96,7 @@ function MatchItem({ match, isAdmin, onChanged }: { match: MatchRecord; isAdmin:
               ))}
             </Select>
           </label>
-          <Button type="submit" disabled={busy}>Guardar resultado</Button>
+          <Button type="submit" disabled={busy || !playedOn}>Guardar</Button>
           <Button
             disabled={busy}
             aria-label="Borrar partido"
@@ -121,7 +126,7 @@ export function MatchHistory({ matches, isAdmin, onChanged }: MatchHistoryProps)
         <p className="text-muted">Todavía no hay partidos guardados.</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {visible.map((match) => <MatchItem key={`${match.id}-${match.blackScore}-${match.whiteScore}-${match.mvpId}`} match={match} isAdmin={isAdmin} onChanged={onChanged} />)}
+          {visible.map((match) => <MatchItem key={`${match.id}-${match.playedOn}-${match.blackScore}-${match.whiteScore}-${match.mvpId}`} match={match} isAdmin={isAdmin} onChanged={onChanged} />)}
         </ul>
       )}
       {pages > 1 && (

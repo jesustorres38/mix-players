@@ -91,15 +91,16 @@ export async function fetchMatches(): Promise<MatchRecord[]> {
 }
 
 export interface MatchResult {
+  playedOn: string
   blackScore: number | null
   whiteScore: number | null
   mvpId: number | null
 }
 
-export async function updateResult(id: string, { blackScore, whiteScore, mvpId }: MatchResult) {
+export async function updateResult(id: string, { playedOn, blackScore, whiteScore, mvpId }: MatchResult) {
   const { error } = await client()
     .from('matches')
-    .update({ black_score: blackScore, white_score: whiteScore, mvp_id: mvpId })
+    .update({ played_on: playedOn, black_score: blackScore, white_score: whiteScore, mvp_id: mvpId })
     .eq('id', id)
   fail(error)
 }
