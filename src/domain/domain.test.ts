@@ -5,6 +5,7 @@ import { formatWhatsApp } from './formatWhatsApp'
 import { generateTeams, MODES, repeatedPairs, splitKey } from './generateTeams'
 import { activePlayers, buildRoster, createGuest } from './matchPlayers'
 import { parseMessage } from './parseMessage'
+import { es } from '../i18n/es'
 import { getCountry } from './regions'
 import type { Player } from './types'
 
@@ -217,7 +218,7 @@ describe('generateTeams', () => {
     expect(teams.black).toHaveLength(6)
   })
   it('exposes the seven requested filters in order', () => {
-    expect(MODES.map((m) => m.title)).toEqual([
+    expect(MODES.map((m) => es.modes[m.id])).toEqual([
       'Equilibrado', 'Random', 'Altos vs Resto', 'Europa vs Latam',
       'Europa vs RoW', 'Latam vs RoW', 'España vs RoW',
     ])

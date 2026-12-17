@@ -18,9 +18,11 @@ import { fetchMatches, fetchPlayers, localPlayers, saveMatch, savePlayer, type M
 import { usePath } from './lib/router'
 import { supabase } from './lib/supabase'
 import { useAdmin } from './lib/useAdmin'
+import { useI18n } from './i18n'
 import { initialState, matchReducer } from './state/matchReducer'
 
 export default function App() {
+  const { t, errorMessage } = useI18n()
   const [state, dispatch] = useReducer(matchReducer, initialState)
   const [profileKey, setProfileKey] = useState<string | null>(null)
   const [parseError, setParseError] = useState<string | null>(null)
@@ -51,14 +53,12 @@ export default function App() {
   useEffect(() => {
     fetchPlayers().then(setPlayers, (err: Error) => {
       setPlayers(localPlayers)
-      setPlayersWarning(
-        `No se pudieron cargar los jugadores de la base de datos (${err.message}). Se usa la lista local, que puede estar desactualizada.`,
-      )
+      setPlayersWarning(err.message)
     }).finally(() => setPlayersLoaded(true))
   }, [])
 
   const loadMatches = useCallback(() => {
-    fetchMatches().then(setMatches, (err: Error) => setLoadError(`No se pudo cargar el historial: ${err.message}`))
+    fetchMatches().then(setMatches, (err: Error) => setLoadError(err.message))
   }, [])
   useEffect(loadMatches, [loadMatches])
 
@@ -96,12 +96,12 @@ export default function App() {
     setGenerateError(null)
     setNotice(null)
     if (!state.message.trim()) {
-      setParseError('Pega primero el mensaje de WhatsApp.')
+      setParseError(t.home.pasteFirst)
       return
     }
     const parsed = parseMessage(state.message)
     if (parsed.entries.length === 0) {
-      setParseError('No se encontró ninguna lista numerada. Comprueba que el mensaje tenga el formato «1 - Nombre».')
+      setParseError(t.home.noList)
       dispatch({ type: 'identify', roster: [], openSlots: parsed.openSlots })
       return
     }
@@ -114,40 +114,36 @@ export default function App() {
     setNotice(null)
     if (pool.length < 2) {
       setGenerateError(
-        state.roster.length === 0
-          ? 'Primero identifica a los jugadores del mensaje.'
-          : 'Se necesitan al menos 2 jugadores para generar equipos.',
+        state.roster.length === 0 ? t.generate.identifyFirst : t.generate.needTwo,
       )
       return
     }
     setGenerateError(
-      pending > 0
-        ? `${pending === 1 ? 'Falta 1 nombre' : `Faltan ${pending} nombres`} por identificar y no ${pending === 1 ? 'entra' : 'entran'} en los equipos.`
-        : null,
+      pending > 0 ? t.generate.missingNames(pending) : null,
     )
     const mode = regenerate && state.generatedMode ? state.generatedMode : state.mode
     const result = generateTeams(pool, mode, regenerate ? state.teams : null, Math.random, lastMatch?.teams ?? null)
     dispatch({ type: 'setTeams', teams: result.teams, mode, reinforcements: result.reinforcements })
-    if (regenerate && result.unchanged) setNotice('Este modo no tiene otro reparto posible con estos jugadores.')
+    if (regenerate && result.unchanged) setNotice(t.generate.noOtherSplit)
     if (!regenerate) setFocusToken((token) => token + 1)
   }
 
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#contenido" className="sr-only rounded-lg bg-charcoal px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">
-        Saltar al contenido
+        {t.header.skipToContent}
       </a>
       <AppHeader page={page} showMatches={!!supabase} admin={admin} />
 
       <main id="contenido" tabIndex={-1} className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-6 outline-none sm:px-5 sm:py-8">
-        {page !== 'rate' && playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{playersWarning}</p>}
-        {page !== 'rate' && loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{loadError}</p>}
+        {page !== 'rate' && playersWarning && <p role="status" className="rounded-lg bg-warn px-3 py-2 text-sm text-on-warn">{t.home.playersLoadFailed(errorMessage(playersWarning))}</p>}
+        {page !== 'rate' && loadError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-on-danger">{t.home.matchesLoadFailed(errorMessage(loadError))}</p>}
         {page === 'rate' && rateToken ? (
           <RatingFormPage token={rateToken} />
         ) : page === 'ratings' ? (
           admin.isAdmin
             ? <RatingRoundsPage players={players} onApply={handleUpdatePlayer} />
-            : <p className="text-muted">Esta sección es solo para administradores.</p>
+            : <p className="text-muted">{t.home.adminOnly}</p>
         ) : page === 'players' ? (
           <PlayersPage players={players} loaded={playersLoaded} isAdmin={admin.isAdmin} onSavePlayer={handleUpdatePlayer} onCreatePlayer={handleCreatePlayer} />
         ) : page === 'matches' ? (
@@ -165,7 +161,7 @@ export default function App() {
             onClear={() => { setParseError(null); setGenerateError(null); setNotice(null); dispatch({ type: 'clear' }); document.getElementById('mensaje')?.focus() }}
           />
           <p role="status" className="sr-only">
-            {state.identified && state.roster.length > 0 ? `${state.roster.length} jugadores detectados.` : ''}
+            {state.identified && state.roster.length > 0 ? t.home.detected(state.roster.length) : ''}
           </p>
           {state.roster.length > 0 && (
             <PlayerReviewList

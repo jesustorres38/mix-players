@@ -1,20 +1,22 @@
 import { getCountry, type Country } from './regions'
 import type { ModeId, Player, Position, Teams } from './types'
 
+export type SideId = 'tall' | 'rest' | 'europe' | 'latam' | 'spain' | 'row'
+
 export interface ModeInfo {
   id: ModeId
-  title: string
-  sides?: [string, string]
+  /** Labels of the black and white sides, translated in src/i18n. */
+  sides?: [SideId, SideId]
 }
 
 export const MODES: ModeInfo[] = [
-  { id: 'balanced', title: 'Equilibrado' },
-  { id: 'random', title: 'Random' },
-  { id: 'tall-rest', title: 'Altos vs Resto', sides: ['Altos', 'Resto'] },
-  { id: 'europe-latam', title: 'Europa vs Latam', sides: ['Europa', 'Latam'] },
-  { id: 'europe-row', title: 'Europa vs RoW', sides: ['Europa', 'RoW'] },
-  { id: 'latam-row', title: 'Latam vs RoW', sides: ['Latam', 'RoW'] },
-  { id: 'spain-row', title: 'España vs RoW', sides: ['España', 'RoW'] },
+  { id: 'balanced' },
+  { id: 'random' },
+  { id: 'tall-rest', sides: ['tall', 'rest'] },
+  { id: 'europe-latam', sides: ['europe', 'latam'] },
+  { id: 'europe-row', sides: ['europe', 'row'] },
+  { id: 'latam-row', sides: ['latam', 'row'] },
+  { id: 'spain-row', sides: ['spain', 'row'] },
 ]
 
 export interface GenerationResult {

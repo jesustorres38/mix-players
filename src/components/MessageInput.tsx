@@ -1,5 +1,6 @@
 import { Eraser, UserSearch } from 'lucide-react'
 import type { FormEvent } from 'react'
+import { useI18n } from '../i18n'
 import { Button } from './ui/Button'
 
 interface MessageInputProps {
@@ -22,6 +23,7 @@ Bench:
 14- Jesus`
 
 export function MessageInput({ value, error, onChange, onIdentify, onClear }: MessageInputProps) {
+  const { t } = useI18n()
   const submit = (event: FormEvent) => {
     event.preventDefault()
     onIdentify()
@@ -30,14 +32,14 @@ export function MessageInput({ value, error, onChange, onIdentify, onClear }: Me
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <header className="flex flex-col gap-1">
         <h2 id="titulo-mensaje" className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-balance sm:text-4xl sm:leading-[42px]">
-          ¿Quién juega este miércoles?
+          {t.home.title}
         </h2>
         <p id="ayuda-mensaje" className="text-muted">
-          Pega aquí el mensaje del grupo de WhatsApp para identificar a los jugadores.
+          {t.home.help}
         </p>
       </header>
       <div>
-        <label htmlFor="mensaje" className="sr-only">Mensaje del grupo de WhatsApp</label>
+        <label htmlFor="mensaje" className="sr-only">{t.home.messageLabel}</label>
         <textarea
           id="mensaje"
           rows={9}
@@ -52,10 +54,10 @@ export function MessageInput({ value, error, onChange, onIdentify, onClear }: Me
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" className="grow px-6 sm:grow-0">
-          <UserSearch aria-hidden="true" /> Identificar jugadores
+          <UserSearch aria-hidden="true" /> {t.home.identify}
         </Button>
         <Button onClick={onClear}>
-          <Eraser aria-hidden="true" /> Limpiar
+          <Eraser aria-hidden="true" /> {t.home.clear}
         </Button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Shirt } from 'lucide-react'
 import type { Player } from '../domain/types'
+import { useI18n } from '../i18n'
 import { Flag } from './ui/Flag'
 
 interface TeamCardProps {
@@ -11,9 +12,10 @@ interface TeamCardProps {
 }
 
 export function TeamCard({ team, caption, players, onOpen, onMove }: TeamCardProps) {
+  const { t } = useI18n()
   const dark = team === 'black'
-  const name = dark ? 'Team Negro' : 'Team Blanco'
-  const other = dark ? 'Team Blanco' : 'Team Negro'
+  const name = dark ? t.common.blackTeam : t.common.whiteTeam
+  const other = dark ? t.common.whiteTeam : t.common.blackTeam
   const iconButton = `inline-flex size-11 items-center justify-center rounded-full transition-colors duration-100 ${
     dark ? 'text-zinc-200 hover:bg-charcoal-2 hover:text-white' : 'text-muted hover:bg-subtle hover:text-ink'
   }`
@@ -38,28 +40,28 @@ export function TeamCard({ team, caption, players, onOpen, onMove }: TeamCardPro
           <div className="min-w-0">
             <h3 id={`titulo-${team}`} className="font-display text-xl leading-[26px] font-bold uppercase">{name}</h3>
             <p className={`truncate text-xs font-medium ${dark ? 'text-zinc-300' : 'text-muted'}`}>
-              {caption ?? (dark ? 'Camiseta oscura' : 'Camiseta clara')}
+              {caption ?? (dark ? t.teams.darkShirt : t.teams.lightShirt)}
             </p>
           </div>
         </div>
         <span
-          aria-label={`${players.length} jugadores`}
+          aria-label={t.common.playersCount(players.length)}
           className={`rounded-full px-2.5 py-1 font-mono text-sm ${dark ? 'bg-charcoal-2 text-zinc-50' : 'bg-subtle text-ink'}`}
         >
           {players.length}
         </span>
       </header>
       {players.length === 0 ? (
-        <p className={`py-3 text-sm ${dark ? 'text-zinc-300' : 'text-muted'}`}>Sin jugadores asignados.</p>
+        <p className={`py-3 text-sm ${dark ? 'text-zinc-300' : 'text-muted'}`}>{t.teams.noPlayers}</p>
       ) : (
-        <ul aria-label={`Jugadores de ${name}`} className="flex flex-col gap-0.5">
+        <ul aria-label={t.teams.playersOf(name)} className="flex flex-col gap-0.5">
           {players.map((player) => {
             return (
               <li key={player.id} className="flex items-center gap-1 rounded-lg pl-1">
                 <button
                   type="button"
                   onClick={() => onOpen(player)}
-                  aria-label={`Ver perfil de ${player.name}`}
+                  aria-label={t.review.viewProfile(player.name)}
                   className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left ${dark ? 'hover:bg-charcoal-2' : 'hover:bg-subtle'}`}
                 >
                   <Flag nationality={player.nationality} />
@@ -69,8 +71,8 @@ export function TeamCard({ team, caption, players, onOpen, onMove }: TeamCardPro
                   id={`move-${player.id}`}
                   type="button"
                   onClick={() => onMove(player)}
-                  aria-label={`Mover a ${player.name} a ${other}`}
-                  title={`Mover a ${other}`}
+                  aria-label={t.teams.move(player.name, other)}
+                  title={t.teams.moveTo(other)}
                   className={iconButton}
                 >
                   {dark ? <ArrowRight className="hidden size-[18px] md:block" aria-hidden="true" /> : <ArrowLeft className="hidden size-[18px] md:block" aria-hidden="true" />}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Player, RosterEntry } from '../domain/types'
+import { useI18n } from '../i18n'
 import { PlayerRow } from './PlayerRow'
 
 interface PlayerReviewListProps {
@@ -10,6 +11,7 @@ interface PlayerReviewListProps {
 }
 
 export function PlayerReviewList({ roster, onOpen, onConfirm, onGuest }: PlayerReviewListProps) {
+  const { t } = useI18n()
   // A resolved row moves to another group, so keep keyboard focus on it.
   const pendingFocus = useRef<string | null>(null)
   useEffect(() => {
@@ -20,16 +22,16 @@ export function PlayerReviewList({ roster, onOpen, onConfirm, onGuest }: PlayerR
 
   const taken = new Set(roster.flatMap((entry) => entry.player?.id ?? []))
   const groups = [
-    { id: 'sin-identificar', title: 'Sin identificar', entries: roster.filter((entry) => !entry.player) },
-    { id: 'confirmados', title: 'Confirmados', entries: roster.filter((entry) => entry.player && entry.section === 'main') },
-    { id: 'banquillo', title: 'Banquillo', entries: roster.filter((entry) => entry.player && entry.section === 'bench') },
+    { id: 'sin-identificar', title: t.review.unidentified, entries: roster.filter((entry) => !entry.player) },
+    { id: 'confirmados', title: t.review.confirmed, entries: roster.filter((entry) => entry.player && entry.section === 'main') },
+    { id: 'banquillo', title: t.review.bench, entries: roster.filter((entry) => entry.player && entry.section === 'bench') },
   ].filter((group) => group.entries.length > 0)
   const identified = roster.filter((entry) => entry.player).length
 
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <h3 className="text-sm font-semibold">
-        Jugadores identificados <span className="font-mono font-medium text-muted">({identified})</span>
+        {t.review.identified} <span className="font-mono font-medium text-muted">({identified})</span>
       </h3>
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={`grupo-${group.id}`} className="flex flex-col gap-1.5">

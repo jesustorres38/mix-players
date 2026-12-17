@@ -1,5 +1,6 @@
 import { LogIn, LogOut, X } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
+import { useI18n } from '../i18n'
 import { supabase } from '../lib/supabase'
 import type { AdminState } from '../lib/useAdmin'
 import { Button } from './ui/Button'
@@ -7,6 +8,7 @@ import { Button } from './ui/Button'
 const inputClass = 'min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base'
 
 export function AuthButton({ session, isAdmin }: AdminState) {
+  const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -22,9 +24,9 @@ export function AuthButton({ session, isAdmin }: AdminState) {
   if (session) {
     return (
       <div className="flex items-center gap-2">
-        <span className="hidden text-sm text-muted sm:inline">{isAdmin ? 'Admin' : 'Sin permisos de admin'}</span>
+        <span className="hidden text-sm text-muted sm:inline">{isAdmin ? t.auth.admin : t.auth.noAdmin}</span>
         <Button onClick={() => auth.signOut()}>
-          <LogOut aria-hidden="true" /> Salir
+          <LogOut aria-hidden="true" /> {t.auth.signOut}
         </Button>
       </div>
     )
@@ -48,7 +50,7 @@ export function AuthButton({ session, isAdmin }: AdminState) {
   return (
     <>
       <Button onClick={() => { setStatus('idle'); ref.current?.showModal() }}>
-        <LogIn aria-hidden="true" /> Entrar
+        <LogIn aria-hidden="true" /> {t.auth.signIn}
       </Button>
       <dialog
         ref={ref}
@@ -58,22 +60,22 @@ export function AuthButton({ session, isAdmin }: AdminState) {
       >
         <form onSubmit={submit} className="flex flex-col gap-4 p-5 sm:p-6">
           <header className="flex items-start justify-between gap-3">
-            <h2 id="titulo-login" className="font-display text-xl font-bold">Entrar como admin</h2>
-            <button type="button" onClick={() => ref.current?.close()} aria-label="Cerrar" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle">
+            <h2 id="titulo-login" className="font-display text-xl font-bold">{t.auth.title}</h2>
+            <button type="button" onClick={() => ref.current?.close()} aria-label={t.common.close} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-subtle">
               <X className="size-5" aria-hidden="true" />
             </button>
           </header>
           {status === 'sent' ? (
-            <p role="status" className="text-on-ok">Te hemos enviado un enlace a {email}. Ábrelo en este dispositivo para entrar.</p>
+            <p role="status" className="text-on-ok">{t.auth.sent(email)}</p>
           ) : (
             <>
               <div>
-                <label htmlFor="login-email" className="mb-1 block text-sm font-semibold">Email</label>
+                <label htmlFor="login-email" className="mb-1 block text-sm font-semibold">{t.auth.email}</label>
                 <input id="login-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
               </div>
               {status === 'error' && <p role="alert" className="text-sm text-danger">{error}</p>}
               <Button type="submit" variant="primary" disabled={status === 'sending'}>
-                {status === 'sending' ? 'Enviando…' : 'Enviarme enlace'}
+                {status === 'sending' ? t.common.sending : t.auth.sendLink}
               </Button>
             </>
           )}

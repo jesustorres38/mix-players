@@ -1,7 +1,9 @@
 import { Menu, X } from 'lucide-react'
 import { useRef } from 'react'
 import type { AdminState } from '../lib/useAdmin'
+import { useI18n } from '../i18n'
 import { AuthButton } from './AuthButton'
+import { LanguageSelect } from './LanguageSelect'
 import { NavLink } from './ui/NavLink'
 
 export type Page = 'home' | 'players' | 'matches' | 'ratings' | 'rate'
@@ -14,15 +16,16 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
+  const { t } = useI18n()
   const menuRef = useRef<HTMLDialogElement>(null)
   const closeMenu = () => menuRef.current?.close()
 
   const links = (onNavigate?: () => void, className?: string) => (
     <>
-      <NavLink to="/" current={page === 'home'} onNavigate={onNavigate} className={className}>Equipos</NavLink>
-      <NavLink to="/jugadores" current={page === 'players'} onNavigate={onNavigate} className={className}>Jugadores</NavLink>
-      {showMatches && <NavLink to="/partidos" current={page === 'matches'} onNavigate={onNavigate} className={className}>Partidos</NavLink>}
-      {admin.isAdmin && <NavLink to="/valoraciones" current={page === 'ratings'} onNavigate={onNavigate} className={className}>Valoraciones</NavLink>}
+      <NavLink to="/" current={page === 'home'} onNavigate={onNavigate} className={className}>{t.header.teams}</NavLink>
+      <NavLink to="/jugadores" current={page === 'players'} onNavigate={onNavigate} className={className}>{t.header.players}</NavLink>
+      {showMatches && <NavLink to="/partidos" current={page === 'matches'} onNavigate={onNavigate} className={className}>{t.header.matches}</NavLink>}
+      {admin.isAdmin && <NavLink to="/valoraciones" current={page === 'ratings'} onNavigate={onNavigate} className={className}>{t.header.ratings}</NavLink>}
     </>
   )
 
@@ -38,10 +41,14 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
           <h1 className="truncate font-display text-lg font-bold sm:text-xl">Basket Miércoles 20h</h1>
         </div>
 
-        {/* Desktop: tabs and login on the right, on the same line as the title. */}
+        {/* A voter from a private link still gets to pick the language. */}
+        {!showNav && <LanguageSelect className="shrink-0" />}
+
+        {/* Desktop: tabs, language and login on the right, on the same line as the title. */}
         {showNav && <>
         <div className="hidden items-center gap-3 md:flex">
-          <nav aria-label="Principal" className="flex gap-1">{links()}</nav>
+          <nav aria-label={t.header.nav} className="flex gap-1">{links()}</nav>
+          <LanguageSelect />
           <AuthButton {...admin} />
         </div>
 
@@ -49,7 +56,7 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
         <button
           type="button"
           onClick={() => menuRef.current?.showModal()}
-          aria-label="Abrir menú"
+          aria-label={t.header.openMenu}
           aria-haspopup="dialog"
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-subtle md:hidden"
         >
@@ -60,18 +67,19 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
 
       <dialog
         ref={menuRef}
-        aria-label="Menú"
+        aria-label={t.header.menu}
         onClick={(event) => { if (event.target === menuRef.current) closeMenu() }}
         className="my-0 mr-0 ml-auto h-dvh max-h-none w-72 max-w-[85vw] border-l border-line bg-surface p-0 text-ink backdrop:bg-black/40 md:hidden"
       >
         <div className="flex h-full flex-col gap-4 p-4">
           <div className="flex justify-end">
-            <button type="button" onClick={closeMenu} aria-label="Cerrar menú" className="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-subtle">
+            <button type="button" onClick={closeMenu} aria-label={t.header.closeMenu} className="inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-subtle">
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <nav aria-label="Principal" className="flex flex-col gap-1">{links(closeMenu, 'w-full text-base')}</nav>
-          <div className="mt-auto border-t border-line pt-4 empty:hidden">
+          <nav aria-label={t.header.nav} className="flex flex-col gap-1">{links(closeMenu, 'w-full text-base')}</nav>
+          <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
+            <LanguageSelect className="w-full" />
             <AuthButton {...admin} />
           </div>
         </div>

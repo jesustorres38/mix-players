@@ -2,7 +2,8 @@ import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { createGuest } from '../domain/matchPlayers'
 import type { Player } from '../domain/types'
-import { PlayerProfileDialog, positionLabel } from './PlayerProfileDialog'
+import { useI18n } from '../i18n'
+import { PlayerProfileDialog } from './PlayerProfileDialog'
 import { Button } from './ui/Button'
 import { Flag } from './ui/Flag'
 
@@ -15,28 +16,29 @@ interface PlayersPageProps {
 }
 
 export function PlayersPage({ players, loaded, isAdmin, onSavePlayer, onCreatePlayer }: PlayersPageProps) {
+  const { t, locale, positionLabel } = useI18n()
   const [openId, setOpenId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-  const sorted = [...players].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  const sorted = [...players].sort((a, b) => a.name.localeCompare(b.name, locale))
   const open = players.find((player) => player.id === openId)
 
   return (
     <section aria-labelledby="titulo-jugadores" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="titulo-jugadores" className="font-display text-2xl leading-[30px] font-bold tracking-tight">Jugadores</h2>
+        <h2 id="titulo-jugadores" className="font-display text-2xl leading-[30px] font-bold tracking-tight">{t.players.title}</h2>
         <div className="flex items-center gap-3">
-          {loaded && <p className="text-sm text-muted">{players.length} registrados</p>}
+          {loaded && <p className="text-sm text-muted">{t.players.registered(players.length)}</p>}
           {isAdmin && (
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <UserPlus aria-hidden="true" /> Añadir jugador
+              <UserPlus aria-hidden="true" /> {t.players.add}
             </Button>
           )}
         </div>
       </div>
       {!loaded ? (
-        <p className="text-muted">Cargando jugadores…</p>
+        <p className="text-muted">{t.players.loading}</p>
       ) : sorted.length === 0 ? (
-        <p className="text-muted">Todavía no hay jugadores registrados.</p>
+        <p className="text-muted">{t.players.empty}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map((player) => (
