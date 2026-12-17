@@ -29,7 +29,21 @@ type Rng = () => number
 type Objective = (inBlack: boolean[]) => number
 interface Candidate { inBlack: boolean[]; cost: number }
 
-const ATTRIBUTES = ['height', 'weight', 'speed', 'strength', 'endurance', 'shooting', 'rebounding'] as const
+/** Height and weight count twice as much as the game ratings. */
+const WEIGHTED_ATTRIBUTES = [
+  ['height', 2],
+  ['weight', 2],
+  ['attack', 1],
+  ['defense', 1],
+  ['rebounding', 1],
+  ['endurance', 1],
+] as const
+const ATTRIBUTES = WEIGHTED_ATTRIBUTES.map(([attribute]) => attribute)
+// Normalized so that the weights average 1 and each attribute keeps the scale of NEAR_BEST.
+const WEIGHTS = (() => {
+  const total = WEIGHTED_ATTRIBUTES.reduce((sum, [, weight]) => sum + weight, 0)
+  return WEIGHTED_ATTRIBUTES.map(([, weight]) => (weight * WEIGHTED_ATTRIBUTES.length) / total)
+})()
 const POSITION_GROUP: Record<Position, number> = {
   'Point Guard': 0,
   'Shooting Guard': 0,
@@ -38,7 +52,9 @@ const POSITION_GROUP: Record<Position, number> = {
   Center: 2,
 }
 const POSITION_WEIGHT = 0.05
-const NEAR_BEST = 0.08
+// Splits this close to the best one count as equally balanced (about 0.05 standard deviations per attribute).
+// With every rating filled in, a tighter margin leaves a single option and nothing to vary.
+const NEAR_BEST = 0.3
 const MISPLACED_WEIGHT = 1000
 const EXHAUSTIVE_LIMIT = 20
 
@@ -77,7 +93,7 @@ function balanceObjective(players: Player[]): Objective {
     // Compare per-player averages so that an odd group is not penalized for its extra player.
     const whiteSize = vectors.length - blackSize
     let cost = 0
-    for (let a = 0; a < ATTRIBUTES.length; a++) cost += Math.abs(black[a] / blackSize - white[a] / whiteSize)
+    for (let a = 0; a < ATTRIBUTES.length; a++) cost += WEIGHTS[a] * Math.abs(black[a] / blackSize - white[a] / whiteSize)
     return cost + POSITION_WEIGHT * (Math.abs(positions[0]) + Math.abs(positions[1]) + Math.abs(positions[2]))
   }
 }
@@ -169,7 +185,28 @@ function toTeams(players: Player[], inBlack: boolean[]): Teams {
   }
 }
 
-function pickSplit(players: Player[], objective: Objective, previous: Teams | null, rng: Rng): Teams {
+/** Pairs of players who are teammates in `teams` and were also teammates in `last`, whatever the colour. */
+export function repeatedPairs(teams: Teams, last: Teams): number {
+  const lastSide = new Map<string, number>()
+  last.black.forEach((id) => lastSide.set(id, 0))
+  last.white.forEach((id) => lastSide.set(id, 1))
+  let count = 0
+  for (const team of [teams.black, teams.white]) {
+    const sides = team.flatMap((id) => lastSide.get(id) ?? [])
+    const first = sides.filter((side) => side === 0).length
+    const second = sides.length - first
+    count += (first * (first - 1)) / 2 + (second * (second - 1)) / 2
+  }
+  return count
+}
+
+function pickSplit(
+  players: Player[],
+  objective: Objective,
+  previous: Teams | null,
+  rng: Rng,
+  lastMatch: Teams | null = null,
+): Teams {
   const candidates =
     players.length <= EXHAUSTIVE_LIMIT
       ? enumerateSplits(players.length, objective)
@@ -187,7 +224,14 @@ function pickSplit(players: Player[], objective: Objective, previous: Teams | nu
     seen.add(key)
     options.push(teams)
   }
-  const fresh = options.filter((teams) => splitKey(teams) !== previousKey).slice(0, 8)
+  let fresh = options.filter((teams) => splitKey(teams) !== previousKey)
+  if (lastMatch && fresh.length > 0) {
+    // Balance comes first: among near-best splits, prefer those repeating the fewest teammates.
+    const repeats = fresh.map((teams) => repeatedPairs(teams, lastMatch))
+    const fewest = Math.min(...repeats)
+    fresh = fresh.filter((_, index) => repeats[index] <= fewest + 1)
+  }
+  fresh = fresh.slice(0, 8)
   if (fresh.length === 0) return options[0]
   return fresh[Math.floor(rng() * fresh.length)]
 }
@@ -226,6 +270,7 @@ export function generateTeams(
   mode: ModeId,
   previous: Teams | null = null,
   rng: Rng = Math.random,
+  lastMatch: Teams | null = null,
 ): GenerationResult {
   if (players.length < 2) throw new Error('Se necesitan al menos 2 jugadores')
   const previousKey = previous ? splitKey(previous) : null
@@ -256,7 +301,7 @@ export function generateTeams(
       teams = randomSplit(players, rng)
     }
   } else {
-    teams = pickSplit(players, balanceObjective(players), previous, rng)
+    teams = pickSplit(players, balanceObjective(players), previous, rng, lastMatch)
     if (rng() < 0.5 && teams.black.length === teams.white.length) {
       teams = { black: teams.white, white: teams.black }
     }

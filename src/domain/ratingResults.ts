@@ -1,6 +1,6 @@
 import type { Position } from './types'
 
-export const RATING_KEYS = ['speed', 'strength', 'endurance', 'shooting', 'rebounding'] as const
+export const RATING_KEYS = ['attack', 'defense', 'rebounding', 'endurance'] as const
 export type RatingKey = (typeof RATING_KEYS)[number]
 
 /** One anonymous ballot about one player. Missing values mean "No sé". */

@@ -1,7 +1,7 @@
 import { Check, Copy, RefreshCw, Save } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatWhatsApp } from '../domain/formatWhatsApp'
-import { MODES } from '../domain/generateTeams'
+import { MODES, repeatedPairs } from '../domain/generateTeams'
 import type { ModeId, Player, RosterEntry, Teams } from '../domain/types'
 import { Button } from './ui/Button'
 import { TeamCard } from './TeamCard'
@@ -13,6 +13,8 @@ interface TeamsSectionProps {
   mode: ModeId
   reinforcements: number
   notice: string | null
+  /** Most recent match in the history, to tell how many teammates repeat. */
+  lastMatch?: { playedOn: string; teams: Teams } | null
   focusToken: number
   onRegenerate: () => void
   onOpen: (player: Player) => void
@@ -22,7 +24,7 @@ interface TeamsSectionProps {
 }
 
 export function TeamsSection({
-  teams, roster, mode, reinforcements, notice, focusToken,
+  teams, roster, mode, reinforcements, notice, lastMatch, focusToken,
   onRegenerate, onOpen, onMove, onSave,
 }: TeamsSectionProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -85,6 +87,7 @@ export function TeamsSection({
       ? `${reinforcements === 1 ? '1 jugador completa' : `${reinforcements} jugadores completan`} un equipo fuera de su grupo para que queden parejos.`
       : null,
     uneven ? 'Los equipos tienen distinto número de jugadores.' : null,
+    lastMatch ? varietyNote(repeatedPairs(teams, lastMatch.teams), lastMatch.playedOn) : null,
   ].filter(Boolean)
 
   return (
@@ -126,4 +129,10 @@ export function TeamsSection({
       </p>
     </div>
   )
+}
+
+function varietyNote(repeated: number, playedOn: string) {
+  const date = new Date(`${playedOn}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+  const pairs = repeated === 0 ? 'ninguna pareja' : repeated === 1 ? '1 pareja' : `${repeated} parejas`
+  return `Se repite${repeated > 1 ? 'n' : ''} ${pairs} de compañeros del partido del ${date}.`
 }

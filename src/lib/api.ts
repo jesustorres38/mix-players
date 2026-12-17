@@ -3,7 +3,7 @@ import type { Rating } from '../domain/ratingResults'
 import type { ModeId, Player, Teams } from '../domain/types'
 import { supabase } from './supabase'
 
-const PLAYER_COLUMNS = 'id, name, height, weight, position, nationality, speed, strength, endurance, shooting, rebounding'
+const PLAYER_COLUMNS = 'id, name, height, weight, position, nationality, attack, defense, rebounding, endurance'
 
 export interface MatchLineupEntry {
   id: number
@@ -166,7 +166,7 @@ export async function fetchRatingInvites(roundId: string): Promise<RatingInvite[
 export async function fetchRatings(roundId: string): Promise<Rating[]> {
   const { data, error } = await client()
     .from('ratings')
-    .select('rated_player_id, speed, strength, endurance, shooting, rebounding, position')
+    .select('rated_player_id, attack, defense, rebounding, endurance, position')
     .eq('round_id', roundId)
   fail(error)
   return data.map(({ rated_player_id, ...values }) => ({ ratedPlayerId: rated_player_id, ...values }) as Rating)

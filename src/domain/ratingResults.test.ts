@@ -3,11 +3,10 @@ import { aggregateRatings, toRatingValue, type Rating } from './ratingResults'
 
 const ballot = (ratedPlayerId: string, values: Partial<Rating> = {}): Rating => ({
   ratedPlayerId,
-  speed: null,
-  strength: null,
-  endurance: null,
-  shooting: null,
+  attack: null,
+  defense: null,
   rebounding: null,
+  endurance: null,
   position: null,
   ...values,
 })
@@ -15,17 +14,17 @@ const ballot = (ratedPlayerId: string, values: Partial<Rating> = {}): Rating => 
 describe('aggregateRatings', () => {
   it('averages each aspect per player and counts ballots', () => {
     const results = aggregateRatings([
-      ballot('p-a', { speed: 6, shooting: 8 }),
-      ballot('p-a', { speed: 9 }),
-      ballot('p-b', { strength: 4 }),
+      ballot('p-a', { attack: 6, endurance: 8 }),
+      ballot('p-a', { attack: 9 }),
+      ballot('p-b', { defense: 4 }),
     ])
-    expect(results.get('p-a')).toMatchObject({ votes: 2, averages: { speed: 7.5, shooting: 8, strength: null } })
+    expect(results.get('p-a')).toMatchObject({ votes: 2, averages: { attack: 7.5, endurance: 8, defense: null } })
     expect(results.get('p-b')?.votes).toBe(1)
   })
 
   it('ignores "No sé" answers in the average', () => {
-    const results = aggregateRatings([ballot('p-a', { speed: 4 }), ballot('p-a', { speed: null, rebounding: 7 })])
-    expect(results.get('p-a')?.averages.speed).toBe(4)
+    const results = aggregateRatings([ballot('p-a', { attack: 4 }), ballot('p-a', { attack: null, rebounding: 7 })])
+    expect(results.get('p-a')?.averages.attack).toBe(4)
     expect(results.get('p-a')?.averages.rebounding).toBe(7)
   })
 

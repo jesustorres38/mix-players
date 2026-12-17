@@ -32,6 +32,11 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [playersWarning, setPlayersWarning] = useState<string | null>(null)
   const [matches, setMatches] = useState<MatchRecord[]>([])
+  // The history comes newest first; balanced mode tries not to repeat its teammates.
+  // Today's match is skipped so that saving the teams does not compare them with themselves.
+  const today = new Date().toLocaleDateString('sv-SE')
+  const previousMatch = matches.find((match) => match.playedOn < today)
+  const lastMatch = previousMatch ? { playedOn: previousMatch.playedOn, teams: lineupTeams(previousMatch) } : null
   const admin = useAdmin()
   const path = usePath()
   // The match history lives in Supabase: without it there is no /partidos page.
@@ -121,7 +126,7 @@ export default function App() {
         : null,
     )
     const mode = regenerate && state.generatedMode ? state.generatedMode : state.mode
-    const result = generateTeams(pool, mode, regenerate ? state.teams : null)
+    const result = generateTeams(pool, mode, regenerate ? state.teams : null, Math.random, lastMatch?.teams ?? null)
     dispatch({ type: 'setTeams', teams: result.teams, mode, reinforcements: result.reinforcements })
     if (regenerate && result.unchanged) setNotice('Este modo no tiene otro reparto posible con estos jugadores.')
     if (!regenerate) setFocusToken((token) => token + 1)
@@ -190,6 +195,7 @@ export default function App() {
               mode={state.generatedMode}
               reinforcements={state.reinforcements}
               notice={notice}
+              lastMatch={state.generatedMode === 'balanced' ? lastMatch : null}
               focusToken={focusToken}
               onRegenerate={() => generate(true)}
               onOpen={(player) => setProfileKey(state.roster.find((entry) => entry.player?.id === player.id)?.key ?? null)}
@@ -215,4 +221,10 @@ export default function App() {
       )}
     </div>
   )
+}
+
+function lineupTeams(match: MatchRecord) {
+  const ids = (team: 'black' | 'white') =>
+    match.lineup.flatMap((entry) => (entry.team === team && entry.playerId ? [entry.playerId] : []))
+  return { black: ids('black'), white: ids('white') }
 }

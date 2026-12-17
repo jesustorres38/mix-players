@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import database from '../data/players.json'
+// Frozen copy of the roster, so tests do not change when the backup list is refreshed.
+import database from './__fixtures__/players.json'
 import { formatWhatsApp } from './formatWhatsApp'
-import { generateTeams, MODES, splitKey } from './generateTeams'
+import { generateTeams, MODES, repeatedPairs, splitKey } from './generateTeams'
 import { activePlayers, buildRoster, createGuest } from './matchPlayers'
 import { parseMessage } from './parseMessage'
 import { getCountry } from './regions'
@@ -179,6 +180,22 @@ describe('generateTeams', () => {
     const second = generateTeams(dec9, 'balanced', first, seeded(5))
     expect(second.unchanged).toBe(false)
     expect(splitKey(second.teams)).not.toBe(splitKey(first))
+  })
+  it('counts repeated teammates whatever the colour', () => {
+    const last = { black: ['a', 'b', 'c'], white: ['d', 'e', 'f'] }
+    expect(repeatedPairs({ black: ['d', 'e', 'f'], white: ['a', 'b', 'c'] }, last)).toBe(6)
+    expect(repeatedPairs({ black: ['a', 'd', 'x'], white: ['b', 'e', 'c'] }, last)).toBe(1)
+  })
+  it('balanced mode avoids repeating the last match teammates', () => {
+    const dec9 = ['konrad', 'juan', 'emanuele', 'hector', 'jose', 'kiran', 'damian', 'john', 'pancho', 'jesus', 'antonio', 'jm']
+      .map((name) => db.find((p) => p.id === `p-${name}`)!)
+    const last = generateTeams(dec9, 'balanced', null, seeded()).teams
+    const repeats = (lastMatch: typeof last | null) =>
+      [1, 2, 3, 4, 5, 6, 7, 8].reduce((sum, seed) =>
+        sum + repeatedPairs(generateTeams(dec9, 'balanced', null, seeded(seed), lastMatch).teams, last), 0)
+    expect(repeats(last)).toBeLessThan(repeats(null))
+    const withLast = generateTeams(dec9, 'balanced', null, seeded(), last).teams
+    expect(splitKey(withLast)).not.toBe(splitKey(last))
   })
   it('tall vs short separates by height and reports a repeat', () => {
     const first = generateTeams(twelve, 'tall-rest')

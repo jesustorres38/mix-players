@@ -17,11 +17,10 @@ export const positionLabel = (position: Position | null) =>
   POSITIONS.find(([value]) => value === position)?.[1] ?? 'Sin dato'
 
 export const RATINGS = [
-  ['speed', 'Velocidad'],
-  ['strength', 'Fuerza'],
-  ['endurance', 'Resistencia'],
-  ['shooting', 'Eficiencia de tiro'],
+  ['attack', 'Ataque'],
+  ['defense', 'Defensa'],
   ['rebounding', 'Rebotes'],
+  ['endurance', 'Resistencia'],
 ] as const
 
 const NUMERIC = [

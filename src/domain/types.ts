@@ -12,11 +12,10 @@ export interface Player {
   weight: number | null
   position: Position | null
   nationality: string | null
-  speed: number | null
-  strength: number | null
-  endurance: number | null
-  shooting: number | null
+  attack: number | null
+  defense: number | null
   rebounding: number | null
+  endurance: number | null
 }
 
 export type Section = 'main' | 'bench'

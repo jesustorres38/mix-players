@@ -54,11 +54,10 @@ export function createGuest(key: string, name: string): Player {
     weight: null,
     position: null,
     nationality: null,
-    speed: null,
-    strength: null,
-    endurance: null,
-    shooting: null,
+    attack: null,
+    defense: null,
     rebounding: null,
+    endurance: null,
   }
 }
 
