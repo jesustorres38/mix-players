@@ -14,6 +14,7 @@ import { RatingFormPage } from './components/RatingFormPage'
 import { RatingRoundsPage } from './components/RatingRoundsPage'
 import { MatchHistory } from './components/MatchHistory'
 import { PlayersPage } from './components/PlayersPage'
+import { StatsPage } from './components/StatsPage'
 import { fetchMatches, fetchPlayers, localPlayers, saveMatch, savePlayer, type MatchRecord } from './lib/api'
 import { usePath } from './lib/router'
 import { supabase } from './lib/supabase'
@@ -47,6 +48,7 @@ export default function App() {
     ? 'rate'
     : path === '/jugadores' ? 'players'
     : path === '/partidos' && supabase ? 'matches'
+    : path === '/estadisticas' && supabase ? 'stats'
     : path === '/valoraciones' && supabase ? 'ratings'
     : 'home'
 
@@ -146,6 +148,8 @@ export default function App() {
             : <p className="text-muted">{t.home.adminOnly}</p>
         ) : page === 'players' ? (
           <PlayersPage players={players} loaded={playersLoaded} isAdmin={admin.isAdmin} onSavePlayer={handleUpdatePlayer} onCreatePlayer={handleCreatePlayer} />
+        ) : page === 'stats' ? (
+          <StatsPage matches={matches} isAdmin={admin.isAdmin} />
         ) : page === 'matches' ? (
           <section aria-labelledby="titulo-historial">
             <MatchHistory matches={matches} isAdmin={admin.isAdmin} onChanged={loadMatches} />

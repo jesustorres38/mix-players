@@ -5,6 +5,10 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# netlify/functions/ask.ts: preguntas a Claude (necesita ANTHROPIC_API_KEY en Netlify).
+[functions]
+  node_bundler = "esbuild"
+
 [[headers]]
   for = "/*"
   [headers.values]

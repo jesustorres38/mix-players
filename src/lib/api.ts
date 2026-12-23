@@ -1,26 +1,13 @@
 import fallbackPlayers from '../data/players.json'
 import type { Rating } from '../domain/ratingResults'
 import type { ModeId, Player, Teams } from '../domain/types'
+import type { MatchRecord } from '../domain/matchRecord'
+import { queryMatches } from './matchQuery'
 import { supabase } from './supabase'
 
 const PLAYER_COLUMNS = 'id, name, height, weight, position, nationality, attack, defense, rebounding, endurance'
 
-export interface MatchLineupEntry {
-  id: number
-  playerId: string | null
-  name: string
-  team: 'black' | 'white'
-}
-
-export interface MatchRecord {
-  id: string
-  playedOn: string
-  mode: ModeId
-  blackScore: number | null
-  whiteScore: number | null
-  mvpId: number | null
-  lineup: MatchLineupEntry[]
-}
+export type { MatchLineupEntry, MatchRecord } from '../domain/matchRecord'
 
 function fail(error: { message: string } | null): asserts error is null {
   if (error) throw new Error(error.message)
@@ -68,26 +55,7 @@ export async function saveMatch(mode: ModeId, teams: Teams, players: Map<string,
 
 export async function fetchMatches(): Promise<MatchRecord[]> {
   if (!supabase) return []
-  const { data, error } = await supabase
-    .from('matches')
-    .select('id, played_on, mode, black_score, white_score, mvp_id, match_players!match_players_match_id_fkey (id, player_id, name, team)')
-    .order('played_on', { ascending: false })
-    .order('created_at', { ascending: false })
-  fail(error)
-  return data.map((row) => ({
-    id: row.id,
-    playedOn: row.played_on,
-    mode: row.mode as ModeId,
-    blackScore: row.black_score,
-    whiteScore: row.white_score,
-    mvpId: row.mvp_id,
-    lineup: row.match_players.map((entry) => ({
-      id: entry.id,
-      playerId: entry.player_id,
-      name: entry.name,
-      team: entry.team as 'black' | 'white',
-    })),
-  }))
+  return queryMatches(supabase)
 }
 
 export interface MatchResult {
@@ -181,4 +149,37 @@ export async function closeRatingRound(id: string) {
 export async function deleteRatingRound(id: string) {
   const { error } = await client().from('rating_rounds').delete().eq('id', id)
   fail(error)
+}
+
+// ---- Preguntas sobre estadísticas (solo admin) ----
+
+export type AskErrorCode = 'unauthorized' | 'not_configured' | 'rate_limited' | 'refused' | 'generic'
+
+export class AskError extends Error {
+  constructor(public code: AskErrorCode) {
+    super(code)
+  }
+}
+
+/** Sends the question to the Netlify function, which checks the admin session and asks Claude. */
+export async function askStats(question: string, lang: string): Promise<string> {
+  const { data } = await client().auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new AskError('unauthorized')
+  let response: Response
+  try {
+    response = await fetch('/.netlify/functions/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ question, lang }),
+    })
+  } catch {
+    throw new AskError('generic')
+  }
+  const body = (await response.json().catch(() => null)) as { answer?: string; error?: string } | null
+  if (response.ok && body?.answer) return body.answer
+  const code = body?.error
+  if (response.status === 401 || response.status === 403) throw new AskError('unauthorized')
+  if (code === 'not_configured' || code === 'rate_limited' || code === 'refused') throw new AskError(code)
+  throw new AskError('generic')
 }

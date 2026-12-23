@@ -6,11 +6,11 @@ import { AuthButton } from './AuthButton'
 import { LanguageSelect } from './LanguageSelect'
 import { NavLink } from './ui/NavLink'
 
-export type Page = 'home' | 'players' | 'matches' | 'ratings' | 'rate'
+export type Page = 'home' | 'players' | 'matches' | 'stats' | 'ratings' | 'rate'
 
 interface AppHeaderProps {
   page: Page
-  /** The matches page needs Supabase; without it the tab is hidden. */
+  /** The matches and stats pages need Supabase; without it the tabs are hidden. */
   showMatches: boolean
   admin: AdminState
 }
@@ -25,6 +25,7 @@ export function AppHeader({ page, showMatches, admin }: AppHeaderProps) {
       <NavLink to="/" current={page === 'home'} onNavigate={onNavigate} className={className}>{t.header.teams}</NavLink>
       <NavLink to="/jugadores" current={page === 'players'} onNavigate={onNavigate} className={className}>{t.header.players}</NavLink>
       {showMatches && <NavLink to="/partidos" current={page === 'matches'} onNavigate={onNavigate} className={className}>{t.header.matches}</NavLink>}
+      {showMatches && <NavLink to="/estadisticas" current={page === 'stats'} onNavigate={onNavigate} className={className}>{t.header.stats}</NavLink>}
       {admin.isAdmin && <NavLink to="/valoraciones" current={page === 'ratings'} onNavigate={onNavigate} className={className}>{t.header.ratings}</NavLink>}
     </>
   )
