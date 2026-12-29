@@ -1,4 +1,3 @@
-import { Clock3 } from 'lucide-react'
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { generateTeams } from './domain/generateTeams'
 import { activePlayers, buildRoster } from './domain/matchPlayers'

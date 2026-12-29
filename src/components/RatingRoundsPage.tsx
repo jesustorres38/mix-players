@@ -93,7 +93,7 @@ function Results({ round, players, onApply }: { round: RatingRound; players: Pla
 
   useEffect(() => {
     fetchRatings(round.id).then((ratings) => setResults(aggregateRatings(ratings)), (err: Error) => setError(errorMessage(err)))
-  }, [round.id])
+  }, [round.id, errorMessage])
 
   if (error) return <p role="alert" className="text-sm text-danger">{error}</p>
   if (!results) return <p className="text-muted">{t.ratingRounds.loadingResults}</p>
@@ -181,7 +181,7 @@ function RoundDetail({ round, players, onChanged, onApply }: { round: RatingRoun
 
   useEffect(() => {
     fetchRatingInvites(round.id).then(setInvites, (err: Error) => setError(errorMessage(err)))
-  }, [round.id])
+  }, [round.id, errorMessage])
 
   const copy = async (key: string, text: string) => {
     if (await copyText(text)) setCopied(key)
@@ -270,7 +270,7 @@ export function RatingRoundsPage({ players, onApply }: RatingRoundsPageProps) {
       setRounds(next)
       setSelectedId((current) => select ?? (next.some((round) => round.id === current) ? current : next[0]?.id ?? null))
     }, (err: Error) => setError(errorMessage(err)))
-  }, [])
+  }, [errorMessage])
   useEffect(() => load(), [load])
 
   const selected = rounds?.find((round) => round.id === selectedId)
